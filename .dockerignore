@@ -1,0 +1,6 @@
+.git
+bin
+.upstream/prusa-connect/.git
+.upstream/prusa-connect/frontend/node_modules
+docs
+.github

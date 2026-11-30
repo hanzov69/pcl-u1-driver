@@ -1,0 +1,4 @@
+# The prusa-connect checkout the sdk and the server are built from (make upstream).
+/.upstream/
+/bin/
+.DS_Store

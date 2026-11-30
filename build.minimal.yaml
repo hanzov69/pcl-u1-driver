@@ -1,0 +1,21 @@
+# The build configuration that puts the Snapmaker U1 dialect into a Prusa
+# Connect server binary. Run it from the prusa-connect checkout:
+#
+#   go run ./cmd/compose-build --config <this file>
+#
+# `make server` does that against .upstream/prusa-connect. Every path below is
+# read against this file's own directory.
+core:
+  path: .upstream/prusa-connect
+
+# The one line that admits the driver. A binary built without it has never
+# heard of `snapmaker-u1`.
+adapters:
+  - module: github.com/hanzov69/pcl-u1-driver
+    path: .
+
+config: .upstream/prusa-connect/config/config.yaml
+# `full` embeds the web app, which has to be built first (the Dockerfile does).
+# `make server` overrides this with `minimal`, which serves the API only.
+variant: minimal
+output: bin/prusa-connect-u1-minimal

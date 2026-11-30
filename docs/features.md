@@ -1,0 +1,113 @@
+# What works and what does not
+
+Everything here works the same for a printer the server dials and for one that
+dials in through konnect, with one exception noted under Files.
+
+## The printer
+
+- Vendor **Snapmaker**, model **U1**, and the factory serial the printer
+  reports. The server knows a printer by that serial, so a new address, or a
+  switch from one connection way to the other, is still the same printer.
+- Firmware version as Klipper reports it.
+- Build volume 270 × 270 × 270 mm, Snapmaker's published figure. (The axes
+  travel further than that; the driver does not use the travel.)
+
+## State
+
+Idle, Ready, Printing, Paused, Finished, Stopped and Error, in the words
+Prusa Connect's pages and extensions already use. Klipper has no "Ready", so
+the driver holds it: **Set ready** marks the bed as clear, and it stays until
+you take it back or a print starts.
+
+## The print
+
+File name and path, progress, time printed, time left, filament used, and how
+it ended. Time left is the slicer's estimate less the time printed, or worked
+out from progress when the file carries no estimate.
+
+The objects on the bed are listed while a print runs, and one object can be
+cancelled and restored (Klipper's `exclude_object`; the file has to be sliced
+with object labels).
+
+## Heads
+
+All four heads, with:
+
+- which one is printing now
+- nozzle temperature and target, settable per head
+- the nozzle size the printer detected
+- part fan and heat-break fan speed
+- filament type and colour, as the printer's screen shows them, whether they
+  came from an RFID spool or were entered by hand. An empty head shows none.
+
+## Chamber
+
+Chamber temperature, the chamber fan (speed and control), and the light
+(brightness and control).
+
+### Top cover
+
+The U1's top cover is an accessory with an air purifier, plugged into the
+printer by one cable. The driver reads whether that cable is connected:
+
+- With a cover, the printer is the model **U1 Top Cover** and gets the picture
+  with the hood. Without, it is **U1** with the open-top picture.
+- The cover's recirculation fan speed is shown as the second chamber fan.
+- `/chamber/top_cover` in the printer's state is `true` or `false`, for
+  anything reading the API.
+
+Things to know:
+
+- It is "connected", not "fitted". A cover lifted off with its cable still in
+  reads as present, and one sitting in place unplugged reads as absent.
+- A printer's model is fixed while it is connected, so **plugging the cover in
+  or out reconnects the printer**: it is offline for a few seconds, then back
+  with the other name and picture.
+- During a print the reconnect waits until the print has ended.
+- Prusa Connect has one chamber fan control. It drives the printer's own
+  chamber fan. The cover's exhaust and recirculation fans are not controllable
+  from the server.
+
+## Files
+
+The printer's `gcodes` folder is one storage, with its free space. Folders and
+printable files are listed; each file has the slicer's print time, layer
+height, materials and thumbnail. A change made on the printer's screen or by a
+slicer shows on the server without a refresh.
+
+From the server you can create a folder, delete a file or folder, start a file
+that is on the printer, or send a file from the server's storage and start it.
+A file that was sent is checked by size on the printer before it is started.
+
+For a printer that dials in, sending a file needs konnect 0.4.0 or newer.
+
+Klipper's own folders (`calibration_data`, `shaper_calibrate`) and hidden
+files are left out of the listing.
+
+## Controls
+
+Start, pause, resume and stop. Set ready, cancel ready, set idle. Bed and
+nozzle temperatures. Home, jog X, Y and Z, extrude, disable the motors. Print
+speed and flow. Bed mesh calibration. Chamber fan and light. Raw G-code.
+Firmware restart.
+
+A command the printer has no means for is not offered. The driver asks the
+printer what it has when it connects.
+
+## What it does not do
+
+- **Load and unload filament.** Prusa Connect's commands name no head, and the
+  U1's own loading macros need working out on a printer with filament in it.
+- **Say why it paused.** A U1 that stops for a filament runout or a tangled
+  spool shows as Paused, without the reason and without the buttons the
+  printer's screen offers.
+- **Cameras.** A driver cannot offer one. Add the printer's camera on the
+  server: open the printer's Cameras tab and point a camera at the U1's
+  snapshot or stream address.
+- **Nozzle type** (hardened, high flow). The printer does not report it.
+- **Moonraker API keys.** None is sent, so a printer the server dials has to
+  trust the server's address.
+- **Capability profiles.** Prusa Connect shows the notice "No capability
+  profile covered this model and firmware" on every printer of a community
+  driver. It is harmless: all of the driver's features are in force. Only
+  Prusa's own drivers can supply the table that would silence it.
