@@ -33,6 +33,13 @@ COPY --from=app /app/frontend/dist ./internal/transport/http/httpapi/appdist
 RUN go run ./cmd/compress-app ./internal/transport/http/httpapi/appdist
 # compose-build runs on the build machine. The go build it runs cross-compiles.
 RUN go build -o /usr/local/bin/compose-build ./cmd/compose-build
+# compose-build also `go run`s a helper of the core's (detect-build-tags), and
+# passes it the same GOOS and GOARCH as the build. Cross-compiling, that helper
+# would be built for the target and could not run here ("exec format error").
+# This stands in front of go on PATH and gives `go run` the build machine's
+# own platform; every other go command keeps the target.
+RUN printf '%s\n' '#!/bin/sh' 'if [ "$1" = run ]; then unset GOOS GOARCH; fi' 'exec /usr/local/go/bin/go "$@"' > /go/bin/go \
+ && chmod +x /go/bin/go && [ "$(command -v go)" = /go/bin/go ]
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
     GOFLAGS="-ldflags=-X=github.com/prusa3d/prusa-connect/internal/kernel/version.stamped=${PCL_VERSION}+u1" \
     compose-build --config /src/build.yaml --output /prusa_connect \
