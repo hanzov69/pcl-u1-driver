@@ -379,6 +379,15 @@ func (s *Session) begin(identity connectorapi.Identity, caps connectorapi.Set) {
 
 	go s.read()
 	go s.keepalive()
+
+	// A print already on the bed was read during the handshake, before
+	// anything could ask for its slicer's time: a session that began under a
+	// print, after a server restart or a dropped connection, counted the
+	// time left from progress alone, which on a real print wandered by half
+	// a minute from one reading to the next.
+	if file := s.reader.prints.file; file != "" {
+		s.estimate(file)
+	}
 }
 
 // Identity is what this machine is called.

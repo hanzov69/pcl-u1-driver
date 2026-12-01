@@ -2,6 +2,7 @@ package u1_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 
@@ -110,4 +111,30 @@ func TestAMachineWorkingThroughCommandsIsBusy(t *testing.T) {
 		"print_stats":  {"state": "printing", "filename": "a.gcode"},
 	})
 	collect(t, session, map[string]string{"/state": `"PRINTING"`})
+}
+
+// TestASessionThatBeginsUnderAPrintReadsItsSlicersTime: after a server
+// restart the print is already on the bed when the session starts. Found on a
+// real print, where the time left fell back to progress and wandered.
+func TestASessionThatBeginsUnderAPrintReadsItsSlicersTime(t *testing.T) {
+	t.Parallel()
+
+	opts := u1sim.U1()
+	opts.Status["print_stats"] = map[string]any{
+		"state": "printing", "filename": "bracket.gcode", "print_duration": 478.0, "filament_used": 10.0,
+	}
+	opts.Status["display_status"] = map[string]any{"progress": 0.5}
+
+	machine := startMachine(t, opts)
+	machine.PutFile("bracket.gcode", []byte("G28\n"))
+
+	session := connect(t, machine)
+
+	require.Eventually(t, func() bool {
+		// The slicer said 4478 s and 478 are printed. From progress alone it
+		// would be 478.
+		machine.Push(map[string]map[string]any{"print_stats": {"print_duration": 478.0}})
+
+		return collectWithin(session, "/job/time_remaining", `4000`, 200*time.Millisecond)
+	}, settle, 50*time.Millisecond)
 }
