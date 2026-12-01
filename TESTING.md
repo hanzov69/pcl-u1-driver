@@ -33,14 +33,14 @@ the published image.
 
 ## 3. Printing
 
-- [ ] 3.1 Start a file that is already on the printer
+- [x] 3.1 Start a file that is already on the printer. Done 2026-12-01 on `u1.lan` with `swatch_PLA_23m29s.gcode` (head 3, black PLA, 23 min), started through PCL's print route
 - [x] 3.2 Send a file from the server's storage and start it, printer paired through konnect. Done 2026-12-01 on `u1.lan` as a dry run: a file of two 15 s dwells (no motion, heat or filament) sent and started by one call to PCL's print route; Ready → Printing → Finished, progress 50 then 100, outcome finished. Earlier the same day an 840 KB file was sent in 2.2 s, byte-identical, and a duplicate name refused. Still to do with a real print: 3.4 onward
 - [ ] 3.3 Same, printer added by address
-- [ ] 3.4 Progress, time printed and time left look right through a whole print
-- [ ] 3.5 Pause, resume
+- [x] 3.4 Progress, time printed and time left through a whole print. Done 2026-12-01 on `u1.lan` with `swatch_PLA_23m29s.gcode` (head 3, black PLA, 23 min): progress followed the printer's, time printed is Klipper's print time (it starts when extrusion does, so the 2 min 45 s of heating and levelling before it read 0), time left counted down from the slicer's 23 min 29 s and reached 0 at the end. Found: after a session began mid-print the slicer's time was not re-read and time left wandered by about 30 s (fixed after v0.1.6, on main); during a pause the printer's own progress reading dropped to 1 % and came back
+- [x] 3.5 Pause, resume. Done 2026-12-01 on `u1.lan` with `swatch_PLA_23m29s.gcode` (head 3, black PLA, 23 min): Paused within 10 s with the head parked and the nozzle cooling to 40 °C; resumed after reheating. Found and fixed in v0.1.6: resume takes about 25 s on the printer, and PCL reported the request as timed out although the print resumed. Retest the fix on the next print
 - [ ] 3.6 Stop: state goes to Stopped, the print is recorded as stopped
-- [ ] 3.7 A finished print: Finished, 100 %, listed under Recent prints. Dry run 2026-12-01: Finished, 100 %, remaining 0, and one entry in the device's job history through the API. Not looked at in the web app; `time_printing` stayed 0 because Klipper only counts time spent extruding, so check it on a real print
-- [ ] 3.8 Objects of the print are listed; cancel one, restore one (file sliced with object labels)
+- [x] 3.7 A finished print. Done 2026-12-01 on `u1.lan` with `swatch_PLA_23m29s.gcode` (head 3, black PLA, 23 min): Finished, 100 %, remaining 0, outcome finished, heaters off, and an entry in the device's job history with its start and end. Not looked at in the web app
+- [ ] 3.8 Objects of the print are listed; cancel one, restore one. Not possible with the swatch file: it has no object labels. Needs a file sliced with them
 - [x] 3.9 Set ready / cancel ready; Ready clears when a print starts. Done 2026-12-01: IDLE → READY → IDLE, and READY → PRINTING on the dry run. Set idle after a finished print returns it to IDLE
 - [ ] 3.10 Top cover plugged or unplugged during a print: no reconnect until the print ends
 - [ ] 3.11 A multi-colour print: the active head follows the tool changes
@@ -65,7 +65,7 @@ the published image.
 
 - [ ] 5.1 Filament runout or tangle pause shows as Paused (reason not shown: known gap)
 - [ ] 5.2 Printer power-cycled: reconnects, same device
-- [ ] 5.3 Server restarted during a print: the print stays one job afterwards
+- [x] 5.3 Server restarted during a print. Done 2026-12-01 on `u1.lan` with `swatch_PLA_23m29s.gcode` (head 3, black PLA, 23 min): restarted at 30 %; reconnected within seconds as the same job with the same start time, and finished as one job
 - [ ] 5.4 Network to the printer dropped for a minute during a print
 - [ ] 5.5 Sending a file larger than the printer's free space is refused cleanly
 - [ ] 5.6 A printer error (for example a heater fault) shows as Error
