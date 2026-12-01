@@ -1,0 +1,87 @@
+# Real-hardware test checklist
+
+What has not been done on a real printer or from the published artifacts yet.
+Tick an item when it passes; note what happened when it does not, and which
+doc page it affects.
+
+Already confirmed on hardware: pairing by code, a pairing surviving a server
+restart, identity, heads, chamber, fans, file list with thumbnails over the
+API, top cover plug/unplug changing model and picture, the server running from
+the published image.
+
+## 1. Install paths (docs/server.md, printer-setup.md, pairing.md, add-by-address.md)
+
+- [x] 1.1 Fresh server from `docs/server.md` on a clean machine with Docker Compose: config download, connectors block, `compose.yaml`, the "check the driver is there" commands. Done 2026-11-30 on Docker Desktop (arm64) with the published image, up and healthy in 25 s. Found: the API check answers 503 until the wizard is done; `docs/server.md` now checks the log first. The wizard itself was not walked through in a browser
+- [x] 1.2 The arm64 image starts on an arm64 host. Done 2026-11-30: the run in 1.1 was the arm64 variant (Docker Desktop on Apple Silicon). Not tried on a Raspberry Pi
+- [x] 1.3 `extended-pkg konnect download` installs konnect 0.4.0 from the pinned release on a U1. Done 2026-12-01 on `u1.lan` (2.0.0-paxx12-24), with the seven files of PR #858 at 82caafd copied onto the stock firmware (stock S99cloud and the two firmware-config yamls backed up in /oem/konnect-pr-backup). Checksum verified, venv built, 80 s. The PR's changes to the three stock files apply to this firmware with no other difference. Not done: choosing Konnect in the firmware-config web page
+- [x] 1.4 Pair a printer that was never paired (`u1.lan`) following `docs/pairing.md`. Done 2026-12-01: code shown on the page and in the log, same code listed by the server, approved through the API, connected in under 12 s as U1 Top Cover; state, 31 capabilities, storage, 26 files, file details and a thumbnail byte-identical to the dialled one, all through the tunnel. Found: `extended-config.py`/`extended-pkg` are not on PATH for a non-interactive ssh command (doc note added). Not done: approving by clicking on the Add a printer page (it was done that way for u1-2 earlier)
+- [x] 1.5 On the konnect page, set the server from `prusa_printer_settings.ini`. Done 2026-12-01 with a file in the exact format the Add a printer page writes (it carries no token in 0.1.0-beta.2), through the page's own two requests. Parsed, applied, pairing dropped, new code, approved, same device id. Not done: clicking it in a browser
+- [x] 1.6 Unpair from the konnect page, then pair again. Done 2026-12-01: printer offline on the server, new code, approved, same device id
+- [x] 1.7 Remove a paired printer in Prusa Connect. Done 2026-12-01: tunnel closed, konnect logged that its token is no longer accepted and showed a new code within seconds; approving it made a new device id (Prusa Connect never revives a removed device)
+- [x] 1.8 Add a printer by address with an API token (`docs/add-by-address.md`), then delete the entry. Done 2026-12-01 with `u1.lan` on the live server: arrived in 8 s as U1 Top Cover with its factory serial, 4 heads, chamber, top cover true, 270 mm volume, storage with free space, 26 files, a file's slicer details and 300×300 thumbnail; same 31 capabilities as the paired u1-2. Found and fixed in the doc: DELETE needs `If-Match` with the entry's version (428 without). Found, upstream behaviour: deleting the entry stops redialling but leaves the open session connected; removing the device closes it. Doc now says so
+- [x] 1.9 Same printer added by address while paired stays one device. Done 2026-12-01: one device id, but the two sessions replace each other (8 admissions in 50 s) until the address entry is removed. Documented as "use one way per printer"
+
+## 2. What the pages show
+
+- [ ] 2.1 Files tab in the web app: folders, files, thumbnails, slicer details
+- [x] 2.2 A file added to the printer appears without a refresh. Partly, 2026-12-01: a folder and file made through the server were in the next listing. Not done: a file put there by the slicer or the printer's screen, watched in the web app
+- [ ] 2.3 Heads with filament loaded: type and colour match the printer's screen; an empty head shows none
+- [ ] 2.4 Nozzle size per head matches what is fitted
+- [ ] 2.5 Chamber temperature, chamber fan and light readings match the printer
+- [ ] 2.6 With the top cover: second chamber fan reading moves when the recirculation fan runs
+- [ ] 2.7 History tab fills in (charts, events, commands, transfers)
+
+## 3. Printing
+
+- [ ] 3.1 Start a file that is already on the printer
+- [x] 3.2 Send a file from the server's storage and start it, printer paired through konnect. Done 2026-12-01 on `u1.lan` as a dry run: a file of two 15 s dwells (no motion, heat or filament) sent and started by one call to PCL's print route; Ready → Printing → Finished, progress 50 then 100, outcome finished. Earlier the same day an 840 KB file was sent in 2.2 s, byte-identical, and a duplicate name refused. Still to do with a real print: 3.4 onward
+- [ ] 3.3 Same, printer added by address
+- [ ] 3.4 Progress, time printed and time left look right through a whole print
+- [ ] 3.5 Pause, resume
+- [ ] 3.6 Stop: state goes to Stopped, the print is recorded as stopped
+- [ ] 3.7 A finished print: Finished, 100 %, listed under Recent prints. Dry run 2026-12-01: Finished, 100 %, remaining 0, and one entry in the device's job history through the API. Not looked at in the web app; `time_printing` stayed 0 because Klipper only counts time spent extruding, so check it on a real print
+- [ ] 3.8 Objects of the print are listed; cancel one, restore one (file sliced with object labels)
+- [x] 3.9 Set ready / cancel ready; Ready clears when a print starts. Done 2026-12-01: IDLE → READY → IDLE, and READY → PRINTING on the dry run. Set idle after a finished print returns it to IDLE
+- [ ] 3.10 Top cover plugged or unplugged during a print: no reconnect until the print ends
+- [ ] 3.11 A multi-colour print: the active head follows the tool changes
+
+## 4. Controls, printer idle
+
+- [x] 4.1 Nozzle temperature, each of the four heads. Done 2026-12-01 on `u1.lan` through PCL (paired via konnect): each set to 60 °C by its own `tool` number, reached, read back in PCL, then off
+- [x] 4.2 Bed temperature. Done 2026-12-01 on `u1.lan` through PCL (paired via konnect): 40 °C set and read back, then off
+- [x] 4.3 Home. Done 2026-12-01 on `u1.lan` through PCL (paired via konnect): all axes, about 50 s. The command answers after 10 s as accepted, which is the driver's rule for a script that outlasts its timeout. Found: PCL shows Idle throughout; the driver has no Busy state for homing or calibrating
+- [x] 4.4 Jog X, Y, Z. Done 2026-12-01 on `u1.lan` through PCL (paired via konnect): X +10, Y −10, both back in one move, Z +5 and −5, position exact after each. The web app sends distances, which is what the driver expects
+- [ ] 4.5 Extrude (filament loaded, nozzle hot)
+- [x] 4.6 Disable motors. Done 2026-12-01 on `u1.lan` through PCL (paired via konnect): steppers off, axes un-homed
+- [x] 4.7 Speed and flow. Done 2026-12-01 on `u1.lan` through PCL (paired via konnect): 80 % and 95 % read back from the printer and PCL, then 100 %
+- [x] 4.8 Chamber fan. Done 2026-12-01 on `u1.lan` through PCL (paired via konnect): 30 % gave 1230 rpm on the printer and in PCL, then off
+- [x] 4.9 Chamber light. Done 2026-12-01: 40 % read back from the printer as white 0.4, then off
+- [x] 4.10 Bed mesh calibration. Done 2026-12-01 on `u1.lan` through PCL (paired via konnect), 12 minutes. Found and fixed in v0.1.2: on an un-homed printer the macro failed with "Must home Z axis first" (reported to PCL as the printer's reason, correctly) but left the bed heating at 55 °C; and a successful run also leaves the bed on. The driver now homes first and switches the bed off after. The fixed command itself has only run as the equivalent raw G-code, not yet as the button
+- [x] 4.11 Raw G-code. Done 2026-12-01 with `M115` only (accepted). A command the printer has no means for (`load_filament`) is refused by the server with CAPABILITY_NOT_SUPPORTED
+- [x] 4.12 Create a folder, delete a file, delete a folder. Done 2026-12-01 on `u1.lan` through the tunnel. Found: deleting a folder that holds a file removes both (by design, now in `docs/features.md`)
+- [x] 4.13 Firmware restart. Done 2026-12-01 on `u1.lan` through PCL (paired via konnect): back in 12 s, stayed connected. Found and fixed in v0.1.2: every reading froze afterwards (Moonraker drops the subscription), while commands still worked. The session now ends on Klipper's ready notice and reconnects. Retested on v0.1.2: offline for about 10 s, then readings and the light followed again
+
+## 5. Things going wrong
+
+- [ ] 5.1 Filament runout or tangle pause shows as Paused (reason not shown: known gap)
+- [ ] 5.2 Printer power-cycled: reconnects, same device
+- [ ] 5.3 Server restarted during a print: the print stays one job afterwards
+- [ ] 5.4 Network to the printer dropped for a minute during a print
+- [ ] 5.5 Sending a file larger than the printer's free space is refused cleanly
+- [ ] 5.6 A printer error (for example a heater fault) shows as Error
+
+## 6. Automation
+
+- [ ] 6.1 A scheduled run of the image workflow finds nothing to do and passes
+- [ ] 6.2 A new driver tag produces a new image at the next run
+- [ ] 6.3 The next Prusa Connect release produces an image (or a clear failed run if the SDK changed)
+
+## 6b. Found while testing, not yet decided
+
+- [ ] 6b.1 Busy state: homing, bed mesh and other long commands show as Idle in PCL. Klipper's `idle_timeout.state` says "Printing" during them and could be reported as Busy
+
+## 7. Not built yet (decide whether to build before testing)
+
+- [ ] 7.1 Load and unload filament
+- [ ] 7.2 Pause reasons and the printer's prompts
+- [ ] 7.3 Camera: document the U1's snapshot/stream address for the Cameras tab
