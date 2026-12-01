@@ -136,7 +136,7 @@ the example is on the same volume as the server's own database.
 
 | tag | what it is |
 |---|---|
-| `0.1.0-beta.2-u1-0.1.1` | Prusa Connect 0.1.0-beta.2 with driver 0.1.1. It never moves |
+| `0.1.0-beta.2-u1-0.1.8` | Prusa Connect 0.1.0-beta.2 with driver 0.1.8. It never moves |
 | `0.1.0-beta.2-u1` | Prusa Connect 0.1.0-beta.2 with the newest driver |
 | `latest` | The newest Prusa Connect release with the newest driver |
 

@@ -26,7 +26,7 @@ takes its address from DHCP, and the server keeps the address you gave it.
 | | [Add by address](add-by-address.md) | [Pair by code](pairing.md) |
 |---|---|---|
 | Who opens the connection | The server, to the printer's port 7125 | The printer, to the server's port 8080 |
-| Installed on the printer | Nothing | The konnect plugin, 0.4.0 or newer |
+| Installed on the printer | Nothing | The konnect plugin, 0.4.0 or newer. Not in a released firmware yet: see [Pair by code](pairing.md) |
 | Needs the extended firmware | No (untested without) | Yes |
 | Added with | One API call | A code approved in the web app |
 | Server and printer on different networks | Only if the server can reach the printer | Yes |
@@ -41,9 +41,9 @@ server in between. A printer that was removed and added again is a new entry.
 added by address is still one printer on the server, but its two connections
 keep replacing each other and it flickers between online and offline.
 
-**If in doubt:** on one home network with nothing to install, add by address.
-If you already use the extended firmware and want the printer to find the
-server by itself, pair by code.
+**If in doubt, add by address.** It works today with nothing to install.
+Pairing by code is for a printer the server cannot reach, or once konnect is
+in the firmware you run.
 
 ## If the printer is already on your server through konnect
 

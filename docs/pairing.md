@@ -5,6 +5,15 @@ the Prusa Connect web app. This uses the
 [konnect](https://github.com/hanzov69/konnect) plugin on the printer, version
 **0.4.0 or newer**, with its `u1` backend.
 
+> [!IMPORTANT]
+> konnect is not in a released extended firmware yet. It is proposed in
+> [pull request #858](https://github.com/paxx12-snapmaker-u1/SnapmakerU1-Extended-Firmware/pull/858).
+> Until that is merged and released, pairing by code means building the
+> firmware from that branch, as
+> [konnect's U1 guide](https://github.com/hanzov69/konnect/blob/u1-konnect/contrib/u1/README.md)
+> describes. If you would rather not, [add the printer by address](add-by-address.md):
+> it needs nothing on the printer and gives the same result.
+
 You need:
 
 - [Prusa Connect with the driver](server.md), running, with the `u1` connector
@@ -35,9 +44,7 @@ connector something other than `u1` in the server's `config.yaml`, set
 ## 2. Turn konnect on
 
 konnect installs on demand, the way the firmware's other cloud providers do.
-How to get it onto your printer is described in
-[konnect's U1 guide](https://github.com/hanzov69/konnect/blob/u1-konnect/contrib/u1/README.md).
-With it available:
+On a firmware that includes it (see the note at the top):
 
 ```sh
 extended-pkg konnect download

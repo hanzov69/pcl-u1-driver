@@ -40,7 +40,7 @@ on the server.
 
 | | The server dials the printer | The printer dials the server |
 |---|---|---|
-| On the printer | Nothing to install | The [konnect](https://github.com/hanzov69/konnect) plugin, version 0.4.0 or newer |
+| On the printer | Nothing to install | The [konnect](https://github.com/hanzov69/konnect) plugin, version 0.4.0 or newer. It is not in a released firmware yet ([details](docs/pairing.md)) |
 | Network | The server must reach the printer on port 7125 | The printer must reach the server. Works across subnets and NAT |
 | Added by | One API call with the printer's address | A code shown by the printer, approved on the server's Add a printer page |
 | Good for | A printer and server on one LAN | Anything else, and if you want pairing by code |
