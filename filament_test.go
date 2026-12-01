@@ -47,6 +47,30 @@ func TestFilamentIsLoadedAndUnloadedByTheFirmwaresOwnCommand(t *testing.T) {
 	})
 }
 
+// TestTheLoadArgumentsAreDeclared: the host refuses an argument a driver did
+// not declare, before the driver sees it. A case that calls the session
+// directly does not notice, and v0.1.4 shipped without `color` that way.
+func TestTheLoadArgumentsAreDeclared(t *testing.T) {
+	t.Parallel()
+
+	declared := u1.NewDriver(0).Baseline()
+
+	for _, key := range []connectorapi.Capability{
+		connectorapi.ArgumentKey(u1.VerbLoadFilament, "filament"),
+		connectorapi.ArgumentKey(u1.VerbLoadFilament, "color"),
+		connectorapi.ArgumentKey(u1.VerbLoadFilament, "tool"),
+		connectorapi.ArgumentKey(u1.VerbUnloadFilament, "tool"),
+	} {
+		require.Contains(t, declared, key)
+	}
+
+	require.Empty(t, declared.Problems())
+
+	session := connect(t, startMachine(t, u1sim.U1()))
+	resolved, _ := session.Capabilities()
+	require.Contains(t, resolved, connectorapi.ArgumentKey(u1.VerbLoadFilament, "color"))
+}
+
 // TestALoadWithNothingToLoadIsRefused: the firmware would be asked to feed
 // from an empty port.
 func TestALoadWithNothingToLoadIsRefused(t *testing.T) {

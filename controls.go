@@ -90,6 +90,8 @@ func optionalWhole(low, high float64) connectorapi.Value {
 const (
 	// filamentNameLimit is the longest filament name a page sends.
 	filamentNameLimit = 32
+	// colourLimit is "#rrggbbaa".
+	colourLimit = 9
 	// toolLimit is the highest head number a U1 has.
 	toolLimit = 3
 )
@@ -150,9 +152,9 @@ func baseline() connectorapi.Set {
 		VerbResetPrinter:             flag(),
 
 		VerbLoadFilament: flag(),
-		// A page that knows a filament type sends it. The machine reads the
-		// type off its own spool record, so it is accepted and not used.
+		// The type, and the colour, of a spool with no tag. See filament.go.
 		arg(VerbLoadFilament, "filament"):             text(filamentNameLimit, false),
+		arg(VerbLoadFilament, "color"):                text(colourLimit, false),
 		arg(VerbLoadFilament, "tool"):                 optionalWhole(0, toolLimit),
 		VerbUnloadFilament:                            flag(),
 		arg(VerbUnloadFilament, "tool"):               optionalWhole(0, toolLimit),

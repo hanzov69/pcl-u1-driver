@@ -222,14 +222,21 @@ func (s *Session) feed(ctx context.Context, cmd connectorapi.Command) (connector
 		}
 	}
 
-	var lines []string
+	var (
+		lines  []string
+		tagged bool
+	)
 
 	if named.given() {
 		for _, head := range recorded {
 			// A tag is the spool saying what it is.
-			if !record.tagged(head) {
-				lines = append(lines, named.line(head))
+			if record.tagged(head) {
+				tagged = true
+
+				continue
 			}
+
+			lines = append(lines, named.line(head))
 		}
 	}
 
@@ -248,6 +255,13 @@ func (s *Session) feed(ctx context.Context, cmd connectorapi.Command) (connector
 	}
 
 	if len(lines) == 0 {
+		if tagged {
+			return connectorapi.Result{
+				OK:            false,
+				MachineReason: "that head is loaded from a tagged spool, and its filament is what the tag says",
+			}, nil
+		}
+
 		if loading {
 			return connectorapi.Result{OK: false, MachineReason: "no head has filament waiting at its port"}, nil
 		}
