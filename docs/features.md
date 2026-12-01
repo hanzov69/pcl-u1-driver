@@ -170,9 +170,8 @@ printer what it has when it connects.
 - **Say why it paused.** A U1 that stops for a filament runout or a tangled
   spool shows as Paused, without the reason and without the buttons the
   printer's screen offers.
-- **Cameras.** A driver cannot offer one. Add the printer's camera on the
-  server: open the printer's Cameras tab and point a camera at the U1's
-  snapshot or stream address.
+- **Cameras.** A driver cannot offer one. The U1's own camera is added on
+  the server, once per printer: see [The U1's camera](camera.md).
 - **Nozzle type** (hardened, high flow). The printer does not report it.
 - **Moonraker API keys.** None is sent, so a printer the server dials has to
   trust the server's address.

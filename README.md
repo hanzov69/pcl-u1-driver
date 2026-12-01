@@ -55,7 +55,8 @@ on the server.
    - **[Pair by code](docs/pairing.md)** for a printer that dials the server.
    - **[Add by address](docs/add-by-address.md)** for a printer the server
      dials.
-4. **[Use it](docs/features.md)**, and see
+4. **[Add the printer's camera](docs/camera.md)**, if you want it.
+5. **[Use it](docs/features.md)**, and see
    **[Troubleshooting](docs/troubleshooting.md)** when something is off.
 
 To build the server or work on the driver yourself, see
