@@ -37,6 +37,10 @@ a U1 by its factory serial, so switching from one way to the other later does
 not create a second printer, as long as you do not remove the printer from the
 server in between. A printer that was removed and added again is a new entry.
 
+**Use one way per printer, not both.** A printer that is paired and also
+added by address is still one printer on the server, but its two connections
+keep replacing each other and it flickers between online and offline.
+
 **If in doubt:** on one home network with nothing to install, add by address.
 If you already use the extended firmware and want the printer to find the
 server by itself, pair by code.

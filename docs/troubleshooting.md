@@ -68,6 +68,13 @@ restart. See [the server guide](server.md).
 It was registered before through konnect's older `pcl` backend, which made a
 Prusa-style entry. Remove that entry on the server.
 
+## A printer keeps going offline and coming back every few seconds
+
+It is connected both ways at once: paired through konnect, and added by
+address. Each new connection replaces the other. Keep one: remove the
+[address entry](add-by-address.md#change-or-remove-it), or turn konnect off on
+the printer.
+
 ## The printer went offline for a few seconds by itself
 
 The top cover's cable was plugged in or pulled out. The driver reconnects the

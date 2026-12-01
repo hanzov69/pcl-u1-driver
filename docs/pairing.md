@@ -17,7 +17,9 @@ You need:
 
 ## 1. Point konnect at your server
 
-Over SSH on the printer, set the server and choose the `u1` backend:
+Over SSH on the printer, set the server and choose the `u1` backend. (Run
+these in an interactive SSH session. A command passed on the `ssh` command
+line does not get the firmware's tools on its `PATH`.)
 
 ```sh
 CFG=/home/lava/printer_data/config/extended/extended2.cfg
@@ -56,8 +58,9 @@ talking to and an eight-character code.
 
 The page can also change the server: type an address, or upload the
 `prusa_printer_settings.ini` file that Prusa Connect's Add a printer page
-generates. Only the address is read from that file. Its token is for Prusa
-printers and is ignored.
+generates. Only the server's address is read from that file. Choosing a
+server this way, or by hand, drops any existing pairing: the printer shows a
+new code to approve.
 
 ## 4. Approve it on the server
 
@@ -84,9 +87,14 @@ machine is refused.
 
 ## Unpair
 
-Remove the printer in Prusa Connect, and its pairing ends. On the printer, the
-konnect page has an **Unpair** button that forgets the pairing there, so the
-next start asks for a new code.
+Remove the printer in Prusa Connect, and its pairing ends: the connection is
+closed, and within seconds the printer shows a new code, ready to be paired
+again. A printer paired again after being removed is a new entry in the fleet;
+the old entry keeps its print history.
+
+On the printer, the konnect page has an **Unpair** button that forgets the
+pairing there. The printer goes offline on the server and shows a new code.
+Approving it brings back the same entry.
 
 ## After the server restarts or moves
 
