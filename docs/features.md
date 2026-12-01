@@ -78,6 +78,10 @@ slicer shows on the server without a refresh.
 From the server you can create a folder, delete a file or folder, start a file
 that is on the printer, or send a file from the server's storage and start it.
 A file that was sent is checked by size on the printer before it is started.
+A file of a name the printer already has is refused, not overwritten.
+
+**Deleting a folder deletes everything in it**, as it does on the printer's
+own screen.
 
 For a printer that dials in, sending a file needs konnect 0.4.0 or newer.
 
