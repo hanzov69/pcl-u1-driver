@@ -97,10 +97,19 @@ You need Docker with Compose, on a machine your printers can reach.
 
 ## Check the driver is there
 
-The server reports a version ending in `+u1`, and lists the two U1 models:
+The server reports a version ending in `+u1`, and its log says it mounted the
+`u1` connector:
 
 ```bash
 docker compose exec prusa-connect /prusa_connect --version
+docker compose logs prusa-connect | grep "connector mounted"
+```
+
+The second command prints a line for `xbuddy` and one for `u1` whose type ends
+in `snapmaker-u1`. Once you have been through the setup wizard, the two U1
+models are also listed by the API:
+
+```bash
 curl -s http://localhost:8080/api/v1/vocabularies/device-models | grep -o '"Snapmaker U1[^"]*"'
 ```
 
