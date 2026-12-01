@@ -175,6 +175,9 @@ func baseline() connectorapi.Set {
 		set[arg(verb, "path")] = text(pathLimit, true)
 	}
 
+	// Which head prints which filament of the file. See mapping.go.
+	set[arg(VerbStartPrint, argToolMapping)] = connectorapi.Value{Flag: true, Kind: connectorapi.KindOpaque}
+
 	return set
 }
 
@@ -222,6 +225,10 @@ func probeAll(m machine, heaters map[string]heaterConfig, extruders int, resolve
 
 		if m.files {
 			withArguments(claimed, resolved, VerbStartPrint)
+
+			if !m.has(objectPrintTaskConfig) {
+				delete(claimed, arg(VerbStartPrint, argToolMapping))
+			}
 		}
 	}
 
@@ -289,7 +296,7 @@ func (s *Session) perform(ctx context.Context, cmd connectorapi.Command) (connec
 	case VerbLoadFilament, VerbUnloadFilament:
 		return s.feed(ctx, cmd)
 	case VerbStartPrint:
-		return s.startPrint(ctx, cmd.Args["path"])
+		return s.startPrint(ctx, cmd.Args["path"], cmd.Args[argToolMapping])
 	case connectorapi.VerbSetPrinterReady:
 		s.setReady(true)
 
@@ -380,7 +387,7 @@ func (s *Session) taken(raw json.RawMessage, err error) func(context.Context) (c
 	}
 }
 
-func (s *Session) startPrint(ctx context.Context, hostPath string) (connectorapi.Result, error) {
+func (s *Session) startPrint(ctx context.Context, hostPath, heads string) (connectorapi.Result, error) {
 	if err := connectorapi.RefusePathEscape(hostPath); err != nil {
 		return connectorapi.Result{}, err
 	}
@@ -388,6 +395,14 @@ func (s *Session) startPrint(ctx context.Context, hostPath string) (connectorapi
 	relative, ok := underRoot(hostPath)
 	if !ok || relative == "" {
 		return connectorapi.Result{OK: false, MachineReason: "that file is not on the storage " + storageName}, nil
+	}
+
+	if refusal, err := s.assign(ctx, relative, heads); err != nil || refusal != "" {
+		if err != nil {
+			return s.answer1(nil, err)
+		}
+
+		return connectorapi.Result{OK: false, MachineReason: refusal}, nil
 	}
 
 	result, err := s.answer1(s.rpcRaw(ctx, methodPrintStart, map[string]any{"filename": relative}))

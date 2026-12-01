@@ -30,6 +30,27 @@ The objects on the bed are listed while a print runs, and one object can be
 cancelled and restored (Klipper's `exclude_object`; the file has to be sliced
 with object labels).
 
+### Which head prints which filament
+
+A file is sliced for filaments numbered 1, 2, 3 and 4, and that numbering need
+not match what is loaded where. As the printer's own screen does, the driver
+gives each filament a head before the print starts:
+
+- Each filament the file uses goes to a head that holds that material, the
+  nearest in colour, one head per filament. Among equal matches the head the
+  file was sliced for is kept.
+- A head holding filament of unknown type is used only when no head of the
+  right type is free.
+- If a filament has no head, the print is refused and the reason says which
+  filament. Nothing is started on an empty head.
+- Through the API, `tool_mapping` on `core.command.start_print` names the heads
+  yourself, as a JSON object from the file's filament number to the head, both
+  counted from 0: `{"0": 2, "1": 0}` prints the file's first filament with
+  head 3 and its second with head 1. Named heads are taken as given.
+
+The heads in use are also what the printer preheats and primes at the start.
+A file with no slicer account of its filaments is started as it is.
+
 ## Heads
 
 All four heads, with:

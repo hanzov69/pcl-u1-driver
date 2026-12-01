@@ -53,6 +53,17 @@ func (h *Host) PutFile(name string, content []byte) {
 	}})
 }
 
+// Slice puts a file on the storage with what its slicer said of each
+// filament: the length used, the type and the colour, by filament number.
+func (h *Host) Slice(name string, usedMM []float64, types string, colors []string) {
+	h.mu.Lock()
+	h.files[name] = []byte("G28\n")
+	h.sliced[name] = map[string]any{
+		"filament_used_mm": usedMM, "filament_type": types, "filament_colors": colors,
+	}
+	h.mu.Unlock()
+}
+
 // File is one file of the storage, and whether it is there.
 func (h *Host) File(name string) ([]byte, bool) {
 	h.mu.Lock()
@@ -159,14 +170,20 @@ func (h *Host) metadata(id uint64, name string) map[string]any {
 
 	stem := strings.TrimSuffix(path.Base(name), path.Ext(name))
 
-	return resultFrame(id, map[string]any{
+	meta := map[string]any{
 		"filename": name, "size": len(content), "modified": modifiedAt,
 		"estimated_time": slicedFor, "layer_height": 0.2, "filament_type": "PLA;PETG",
 		"thumbnails": []any{map[string]any{
 			"width": 300, "height": 300, "size": len(Thumbnail),
 			"relative_path": ".thumbs/" + stem + "-300x300.png",
 		}},
-	})
+	}
+
+	for key, value := range h.sliced[name] {
+		meta[key] = value
+	}
+
+	return resultFrame(id, meta)
 }
 
 func (h *Host) change(id uint64, method, named string) map[string]any {

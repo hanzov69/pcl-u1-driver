@@ -222,6 +222,8 @@ func U1() Options {
 		"filament_vendor":     []any{"Snapmaker", "NONE", "Generic", "Generic"},
 		"filament_sub_type":   []any{"Basic", "NONE", "Basic", ""},
 		"filament_color_rgba": []any{"E72F1DFF", "FFFFFFFF", "F72323FF", "6F4C2FFF"},
+		// T<n> is head n until a print is given another arrangement.
+		"extruder_map_table": []any{0, 1, 2, 3, 0, 0, 0, 0},
 	}
 
 	return Options{
@@ -260,7 +262,9 @@ type Host struct {
 	calls   []string
 	scripts []string
 	files   map[string][]byte
-	dirs    map[string]bool
+	// sliced is what a file's slicer said of its filaments. See Slice.
+	sliced map[string]map[string]any
+	dirs   map[string]bool
 }
 
 // link is one open connection and the lock that keeps two writers off it. A
@@ -302,6 +306,7 @@ func Start(ctx context.Context, opts Options) (*Host, error) {
 		refused:  maps.Clone(opts.Refused),
 		product:  maps.Clone(opts.Product),
 		files:    map[string][]byte{},
+		sliced:   map[string]map[string]any{},
 		dirs:     map[string]bool{},
 	}
 

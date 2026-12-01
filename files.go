@@ -146,7 +146,11 @@ type metadataReply struct {
 	EstimatedTime float64 `json:"estimated_time"`
 	LayerHeight   float64 `json:"layer_height"`
 	FilamentType  string  `json:"filament_type"`
-	Thumbnails    []struct {
+	// What each filament of the file is, by its number. They are read
+	// leniently in mapping.go: a slicer writes them as it likes.
+	FilamentUsed   json.RawMessage `json:"filament_used_mm"`
+	FilamentColors json.RawMessage `json:"filament_colors"`
+	Thumbnails     []struct {
 		Width  int    `json:"width"`
 		Height int    `json:"height"`
 		Size   int    `json:"size"`

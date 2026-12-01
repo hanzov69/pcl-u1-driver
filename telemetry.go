@@ -191,6 +191,7 @@ func (r *reader) patchesFrom(status map[string]json.RawMessage, now time.Time) [
 	out = r.heads.appendFans(out, objects)
 	out = r.heads.appendReadings(out, objects)
 	out = r.filament.appendMaterials(out, objects[objectPrintTaskConfig], r.heads.count)
+	out = appendToolMap(out, objects[objectPrintTaskConfig], r.heads.count)
 
 	bed := objects[objectHeaterBed]
 	out = appendVerbatim(out, bed["temperature"], bedPath)
