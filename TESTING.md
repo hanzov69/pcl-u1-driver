@@ -25,7 +25,7 @@ the published image.
 
 - [ ] 2.1 Files tab in the web app: folders, files, thumbnails, slicer details
 - [x] 2.2 A file added to the printer appears without a refresh. Partly, 2026-12-01: a folder and file made through the server were in the next listing. Not done: a file put there by the slicer or the printer's screen, watched in the web app
-- [ ] 2.3 Heads with filament loaded: type and colour match the printer's screen; an empty head shows none
+- [x] 2.3 Heads with filament loaded: type and colour match the printer's screen. Done 2026-12-01 on `u1.lan`: head 3's tagged black PLA shows as PLA `#161616`. Head 1 held untagged filament, reported by the printer as present with type NONE and shown by PCL as empty; after the firmware's `SET_PRINT_FILAMENT_CONFIG` (sent as raw G-code) it shows as PLA `#ff7a00` on the printer and in PCL. v0.1.4 puts that into the Load command (`filament`, `color`, `tool`); the command itself has run on the simulator only
 - [ ] 2.4 Nozzle size per head matches what is fitted
 - [ ] 2.5 Chamber temperature, chamber fan and light readings match the printer
 - [ ] 2.6 With the top cover: second chamber fan reading moves when the recirculation fan runs
@@ -78,10 +78,10 @@ the published image.
 
 ## 6b. Found while testing, not yet decided
 
-- [ ] 6b.1 Busy state: homing, bed mesh and other long commands show as Idle in PCL. Klipper's `idle_timeout.state` says "Printing" during them and could be reported as Busy
+- [x] 6b.1 Busy state. Built in v0.1.3 from Klipper's `idle_timeout`; seen on `u1.lan` during a filament load
 
 ## 7. Not built yet (decide whether to build before testing)
 
-- [ ] 7.1 Load and unload filament
+- [x] 7.1 Load filament. Built in v0.1.3 and done 2026-12-01 on `u1.lan`: PCL's load command with no head named loaded the one head with filament waiting (head 1, untyped orange) in 2 min, PCL showing Busy then Idle; head 3 (black PLA) was loaded the same way as raw G-code first. Unload is built and tested on the simulator only
 - [ ] 7.2 Pause reasons and the printer's prompts
 - [ ] 7.3 Camera: document the U1's snapshot/stream address for the Cameras tab

@@ -21,12 +21,24 @@ func TestFilamentIsLoadedAndUnloadedByTheFirmwaresOwnCommand(t *testing.T) {
 		require.True(t, do(t, session, u1.VerbLoadFilament, nil).OK)
 		require.Contains(t, machine.Scripts(), "G28\nAUTO_FEEDING EXTRUDER=2 LOAD=1")
 
-		// A page that knows the type sends it. It changes nothing.
-		require.True(t, do(t, session, u1.VerbLoadFilament, map[string]string{"filament": "PLA"}).OK)
+		// A type and a colour for a spool with no tag: written to the
+		// machine's record for the head, then the head is loaded. Head 2 is
+		// the one waiting. Head 0 is loaded and has a type, so it is left.
+		require.True(t, do(t, session, u1.VerbLoadFilament,
+			map[string]string{"filament": "PETG", "color": "#ff7a00"}).OK)
+		require.Contains(t, machine.Scripts(),
+			"SET_PRINT_FILAMENT_CONFIG CONFIG_EXTRUDER=2 VENDOR=Generic FILAMENT_TYPE=PETG FILAMENT_SUBTYPE=Basic"+
+				" FILAMENT_COLOR_RGBA=FF7A00FF\nG28\nAUTO_FEEDING EXTRUDER=2 LOAD=1")
 
-		// One head named.
-		require.True(t, do(t, session, u1.VerbLoadFilament, map[string]string{"tool": "0"}).OK)
-		require.Contains(t, machine.Scripts(), "G28\nAUTO_FEEDING EXTRUDER=0 LOAD=1")
+		// A head that is loaded, named with a type: recorded, and not fed again.
+		require.True(t, do(t, session, u1.VerbLoadFilament, map[string]string{"filament": "ASA", "tool": "0"}).OK)
+		require.Contains(t, machine.Scripts(),
+			"SET_PRINT_FILAMENT_CONFIG CONFIG_EXTRUDER=0 VENDOR=Generic FILAMENT_TYPE=ASA FILAMENT_SUBTYPE=Basic")
+
+		// What is written into gcode is held to what a type and a colour are.
+		for _, bad := range []map[string]string{{"filament": "PLA M104 S300"}, {"color": "orange"}} {
+			require.False(t, do(t, session, u1.VerbLoadFilament, bad).OK)
+		}
 
 		// No head named: every head that is loaded.
 		require.True(t, do(t, session, u1.VerbUnloadFilament, nil).OK)

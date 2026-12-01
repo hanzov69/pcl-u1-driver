@@ -55,6 +55,30 @@ Prusa Connect's Load and Unload buttons name no head, so:
 
 Through the API, both commands take `tool` (0 to 3) to act on one head.
 
+### Spools with no tag
+
+The printer reads the material and colour off a tagged spool. Filament with no
+tag is reported as "some filament, type unknown", and the head shows as empty
+on the server until the printer is told what it is.
+
+Load can tell it. Choosing a material on Prusa Connect's Load button sends the
+type, and the driver writes it to the printer's own record for the head before
+loading, so the printer heats for that material and every page shows it:
+
+- With no head named, the type goes to every head being loaded and to every
+  head already holding filament of unknown type.
+- Through the API, `color` sets the colour too, as six or eight hex digits
+  (`FF7A00`), and `tool` names one head. Naming a head that is already loaded
+  only updates its record; nothing is fed again.
+- A spool the printer read a tag from is never overwritten.
+
+```bash
+curl -X POST http://<server>:8080/api/v1/devices/<device id>/commands \
+  -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
+  -d '{"verb": "core.command.load_filament",
+       "args": {"tool": "0", "filament": "PLA", "color": "FF7A00"}}'
+```
+
 A load with nothing waiting, or an unload with nothing loaded, is refused with
 that reason. The printer shows as Busy while it works.
 
