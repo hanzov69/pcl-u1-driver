@@ -307,7 +307,11 @@ func (s *Session) perform(ctx context.Context, cmd connectorapi.Command) (connec
 	case VerbPausePrint, VerbResumePrint, VerbStopPrint:
 		method, _ := methodFor(cmd.Verb)
 
-		return s.answer1(s.rpcRaw(ctx, method, nil))
+		// Moonraker answers these when the machine has done them, and a U1
+		// heats its nozzle back up before it resumes and parks before it
+		// reports a pause. On a real one the resume took 25 s, the host gave
+		// up at 30 and reported a failure for a print that had resumed.
+		return s.taken(s.rpcRaw(ctx, method, nil))(ctx)
 	default:
 		line, err := s.scriptFor(cmd)
 		if err != nil {
@@ -360,12 +364,20 @@ func outcome(err error) (connectorapi.Result, error) {
 // this session's own timeout passes was taken, so that is what is reported:
 // the caller asked for the move to start, not to be held until it ends.
 func (s *Session) script(ctx context.Context, line string) (connectorapi.Result, error) {
-	raw, err := s.rpcRaw(ctx, methodGcodeScript, map[string]any{"script": line})
-	if err != nil && ctx.Err() == nil && errors.Is(err, context.DeadlineExceeded) {
-		return connectorapi.Result{OK: true}, nil
-	}
+	return s.taken(s.rpcRaw(ctx, methodGcodeScript, map[string]any{"script": line}))(ctx)
+}
 
-	return s.answer1(raw, err)
+// taken reads the answer to a call the machine may take minutes over. One
+// that is still running when this session's own timeout passes, with the
+// caller still waiting, was taken, and that is what is reported.
+func (s *Session) taken(raw json.RawMessage, err error) func(context.Context) (connectorapi.Result, error) {
+	return func(ctx context.Context) (connectorapi.Result, error) {
+		if err != nil && ctx.Err() == nil && errors.Is(err, context.DeadlineExceeded) {
+			return connectorapi.Result{OK: true}, nil
+		}
+
+		return s.answer1(raw, err)
+	}
 }
 
 func (s *Session) startPrint(ctx context.Context, hostPath string) (connectorapi.Result, error) {
