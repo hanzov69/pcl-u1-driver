@@ -70,11 +70,11 @@ firmware `2.0.0-paxx12-24`.
   together with this driver's own cases, against a simulated U1.
 - On a real U1, through a live server: both ways of connecting, files,
   single- and two-colour prints from start to finish with pause, resume and
-  stop, per-object cancel, every control on the list above, filament loading,
+  stop, per-object cancel, every control on the list above, filament loading and unloading,
   the top cover, and a server restart mid-print. The record is in
   [`TESTING.md`](TESTING.md).
-- **Not yet done on a real printer:** unloading filament, and the failure
-  cases (filament runout, a power cycle or a network drop during a print).
+- **Not yet done on a real printer:** the failure cases (filament runout, a
+  power cycle or a network drop during a print).
 
 ## Licence
 

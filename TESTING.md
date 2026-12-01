@@ -82,6 +82,6 @@ the published image.
 
 ## 7. Not built yet (decide whether to build before testing)
 
-- [x] 7.1 Load filament. Built in v0.1.3 and done 2026-12-01 on `u1.lan`: PCL's load command with no head named loaded the one head with filament waiting (head 1, untyped orange) in 2 min, PCL showing Busy then Idle; head 3 (black PLA) was loaded the same way as raw G-code first. Unload is built and tested on the simulator only
+- [x] 7.1 Load filament. Built in v0.1.3 and done 2026-12-01 on `u1.lan`: PCL's load command with no head named loaded the one head with filament waiting (head 1, untyped orange) in 2 min, PCL showing Busy then Idle; head 3 (black PLA) was loaded the same way as raw G-code first. Unload done 2026-12-01 on `u1.lan`: PCL's unload command with no head named homed the printer, then unloaded head 1 and head 3 in turn (heat to 250 °C, retract), 3 min 45 s in all, PCL showing Busy throughout and heaters off after. The printer keeps listing each head's filament until it is pulled out of the port, and so does PCL
 - [ ] 7.2 Pause reasons and the printer's prompts
 - [ ] 7.3 Camera: document the U1's snapshot/stream address for the Cameras tab

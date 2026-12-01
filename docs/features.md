@@ -76,6 +76,10 @@ Prusa Connect's Load and Unload buttons name no head, so:
 
 Through the API, both commands take `tool` (0 to 3) to act on one head.
 
+After an unload the filament is back at the port, not out of it. The printer
+keeps showing that head's filament until you pull it out, and so does the
+server.
+
 ### Spools with no tag
 
 The printer reads the material and colour off a tagged spool. Filament with no
