@@ -51,7 +51,7 @@ the published image.
 - [x] 4.2 Bed temperature. Done 2026-12-01 on `u1.lan` through PCL (paired via konnect): 40 °C set and read back, then off
 - [x] 4.3 Home. Done 2026-12-01 on `u1.lan` through PCL (paired via konnect): all axes, about 50 s. The command answers after 10 s as accepted, which is the driver's rule for a script that outlasts its timeout. Found: PCL shows Idle throughout; the driver has no Busy state for homing or calibrating
 - [x] 4.4 Jog X, Y, Z. Done 2026-12-01 on `u1.lan` through PCL (paired via konnect): X +10, Y −10, both back in one move, Z +5 and −5, position exact after each. The web app sends distances, which is what the driver expects
-- [ ] 4.5 Extrude (filament loaded, nozzle hot)
+- [x] 4.5 Extrude. Done 2026-12-01 on `u1.lan`: head 3 heated to 215 °C, 10 mm extruded (the printer's E position moved by exactly 10), heater off
 - [x] 4.6 Disable motors. Done 2026-12-01 on `u1.lan` through PCL (paired via konnect): steppers off, axes un-homed
 - [x] 4.7 Speed and flow. Done 2026-12-01 on `u1.lan` through PCL (paired via konnect): 80 % and 95 % read back from the printer and PCL, then 100 %
 - [x] 4.8 Chamber fan. Done 2026-12-01 on `u1.lan` through PCL (paired via konnect): 30 % gave 1230 rpm on the printer and in PCL, then off
