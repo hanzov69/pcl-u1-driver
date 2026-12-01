@@ -24,11 +24,11 @@ the published image.
 ## 2. What the pages show
 
 - [ ] 2.1 Files tab in the web app: folders, files, thumbnails, slicer details
-- [x] 2.2 A file added to the printer appears without a refresh. Partly, 2026-12-01: a folder and file made through the server were in the next listing. Not done: a file put there by the slicer or the printer's screen, watched in the web app
+- [x] 2.2 A file added to the printer appears without a refresh. Partly, 2026-12-01: a folder and file made through the server were in the next listing. A file sent to `u1.lan` from the slicer (`Cube_PLA_19m46s.gcode`) was in PCL's listing with no action on the server. Not done: watching it arrive in the web app
 - [x] 2.3 Heads with filament loaded: type and colour match the printer's screen. Done 2026-12-01 on `u1.lan`: head 3's tagged black PLA shows as PLA `#161616`. Head 1 held untagged filament, reported by the printer as present with type NONE and shown by PCL as empty; after the firmware's `SET_PRINT_FILAMENT_CONFIG` (sent as raw G-code) it shows as PLA `#ff7a00` on the printer and in PCL. v0.1.4 puts that into the Load command (`filament`, `color`, `tool`); the command itself has run on the simulator only
-- [ ] 2.4 Nozzle size per head matches what is fitted
-- [ ] 2.5 Chamber temperature, chamber fan and light readings match the printer
-- [ ] 2.6 With the top cover: second chamber fan reading moves when the recirculation fan runs
+- [x] 2.4 Nozzle size per head matches what is fitted. Done 2026-12-01 on `u1.lan`: PCL shows 0.4 mm on all four heads, which is what the printer reports for each
+- [x] 2.5 Chamber temperature, chamber fan and light readings match the printer. Done 2026-12-01 on `u1.lan`: chamber 26 °C, fan 0 rpm, light 100 % in PCL and on the printer at the same moment; fan and light changes were followed in 4.8 and 4.9
+- [x] 2.6 With the top cover: second chamber fan reading moves when the recirculation fan runs. Done 2026-12-01 on `u1.lan`: recirculation fan at 40 % read 3497 rpm on the printer and as the second chamber fan in PCL, then 0
 - [ ] 2.7 History tab fills in (charts, events, commands, transfers)
 
 ## 3. Printing
@@ -36,14 +36,14 @@ the published image.
 - [x] 3.1 Start a file that is already on the printer. Done 2026-12-01 on `u1.lan` with `swatch_PLA_23m29s.gcode` (head 3, black PLA, 23 min), started through PCL's print route
 - [x] 3.2 Send a file from the server's storage and start it, printer paired through konnect. Done 2026-12-01 on `u1.lan` as a dry run: a file of two 15 s dwells (no motion, heat or filament) sent and started by one call to PCL's print route; Ready → Printing → Finished, progress 50 then 100, outcome finished. Earlier the same day an 840 KB file was sent in 2.2 s, byte-identical, and a duplicate name refused. Still to do with a real print: 3.4 onward
 - [ ] 3.3 Same, printer added by address
-- [x] 3.4 Progress, time printed and time left through a whole print. Done 2026-12-01 on `u1.lan` with `swatch_PLA_23m29s.gcode` (head 3, black PLA, 23 min): progress followed the printer's, time printed is Klipper's print time (it starts when extrusion does, so the 2 min 45 s of heating and levelling before it read 0), time left counted down from the slicer's 23 min 29 s and reached 0 at the end. Found: after a session began mid-print the slicer's time was not re-read and time left wandered by about 30 s (fixed after v0.1.6, on main); during a pause the printer's own progress reading dropped to 1 % and came back
+- [x] 3.4 Progress, time printed and time left through a whole print. Done 2026-12-01 on `u1.lan` with `swatch_PLA_23m29s.gcode` (head 3, black PLA, 23 min): progress followed the printer's, time printed is Klipper's print time (it starts when extrusion does, so the 2 min 45 s of heating and levelling before it read 0), time left counted down from the slicer's 23 min 29 s and reached 0 at the end. Found: after a session began mid-print the slicer's time was not re-read and time left wandered by about 30 s (fixed in v0.1.7; retested on v0.1.8 with a server restart at 4 min into the cube print: time left stayed the slicer's estimate less the time printed, same job id); during a pause the printer's own progress reading dropped to 1 % and came back
 - [x] 3.5 Pause, resume. Done 2026-12-01 on `u1.lan` with `swatch_PLA_23m29s.gcode` (head 3, black PLA, 23 min): Paused within 10 s with the head parked and the nozzle cooling to 40 °C; resumed after reheating. Found and fixed in v0.1.6: resume takes about 25 s on the printer, and PCL reported the request as timed out although the print resumed. Retested on v0.1.6: resume answered as accepted after 10 s and the print resumed
 - [x] 3.6 Stop. Done 2026-12-01 on `u1.lan`: stopped at 6 %; Stopped with outcome cancelled within 17 s, bed and nozzle switched off, bed lowered, and the job in the history as STOPPED with its start and end
 - [x] 3.7 A finished print. Done 2026-12-01 on `u1.lan` with `swatch_PLA_23m29s.gcode` (head 3, black PLA, 23 min): Finished, 100 %, remaining 0, outcome finished, heaters off, and an entry in the device's job history with its start and end. Not looked at in the web app
-- [ ] 3.8 Objects of the print are listed; cancel one, restore one. Not possible with the swatch file: it has no object labels. Needs a file sliced with them
+- [x] 3.8 Objects of the print are listed; cancel one, restore one. Done 2026-12-01 on `u1.lan` with `Cube_PLA_19m46s.gcode` (two cubes, sliced with object labels): both listed from the start of the print; cancelling the second showed it cancelled in PCL and excluded on the printer within 6 s, and restoring it cleared both
 - [x] 3.9 Set ready / cancel ready; Ready clears when a print starts. Done 2026-12-01: IDLE → READY → IDLE, and READY → PRINTING on the dry run. Set idle after a finished print returns it to IDLE
 - [ ] 3.10 Top cover plugged or unplugged during a print: no reconnect until the print ends
-- [ ] 3.11 A multi-colour print: the active head follows the tool changes
+- [x] 3.11 A multi-colour print: the active head follows the tool changes. Done 2026-12-01 on `u1.lan` with `Cube_PLA_19m46s.gcode` (black and orange PLA, a tool change every layer): PCL's active head matched the printer's in all 110 samples taken 5 s apart. Found and fixed in v0.1.8: the file wants black as its first filament and orange as its second, the printer held orange on head 1 and black on head 3, and a print started from PCL did not set the printer's filament-to-head table as its screen does, so the second filament would have gone to an empty head. The driver now matches each filament to a loaded head by type and colour (`docs/features.md`). With v0.1.8 the printer was given T0 to head 3 and T1 to head 1, preheated and primed both, and PCL shows the same table
 
 ## 4. Controls, printer idle
 
@@ -72,7 +72,7 @@ the published image.
 
 ## 6. Automation
 
-- [ ] 6.1 A scheduled run of the image workflow finds nothing to do and passes
+- [x] 6.1 A scheduled run of the image workflow finds nothing to do and passes. Seen 2026-12-01 16:17 UTC: scheduled run, success, 17 s
 - [ ] 6.2 A new driver tag produces a new image at the next run
 - [ ] 6.3 The next Prusa Connect release produces an image (or a clear failed run if the SDK changed)
 

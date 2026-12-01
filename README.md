@@ -68,12 +68,13 @@ firmware `2.0.0-paxx12-24`.
 
 - The conformance suite Prusa publishes for drivers passes in both directions,
   together with this driver's own cases, against a simulated U1.
-- On real printers: pairing by code, a pairing surviving a server restart,
-  identity, heads, chamber, fans, the file list with thumbnails, and the top
-  cover being plugged in and out.
-- **Not yet done on a real printer:** sending a file, starting a print, and
-  the commands that move, heat or change the machine. They are tested on the
-  simulator only. Watch the first print you start this way.
+- On a real U1, through a live server: both ways of connecting, files,
+  single- and two-colour prints from start to finish with pause, resume and
+  stop, per-object cancel, every control on the list above, filament loading,
+  the top cover, and a server restart mid-print. The record is in
+  [`TESTING.md`](TESTING.md).
+- **Not yet done on a real printer:** unloading filament, and the failure
+  cases (filament runout, a power cycle or a network drop during a print).
 
 ## Licence
 
