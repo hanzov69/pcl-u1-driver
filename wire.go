@@ -49,6 +49,13 @@ const (
 	objectPrintTaskConfig = "print_task_config"
 )
 
+const (
+	// objectIdleTimeout says whether Klipper is working through commands.
+	objectIdleTimeout = "idle_timeout"
+	// idleTimeoutWorking is its state while it is.
+	idleTimeoutWorking = "Printing"
+)
+
 // subscribed is every object whose readings become state patches, in the order
 // a subscription names them.
 //
@@ -57,7 +64,7 @@ var subscribed = []string{
 	objectPrintStats, objectDisplayStatus, objectExtruder,
 	objectHeaterBed, objectToolhead, objectGcodeMove, objectPrintTaskConfig,
 	objectExcludeObject, objectCavity, objectCavityFan, objectCavityLED,
-	objectPurifier, objectCirculationFan,
+	objectPurifier, objectCirculationFan, objectIdleTimeout,
 }
 
 // rpcRequest is one call on its way to the machine.

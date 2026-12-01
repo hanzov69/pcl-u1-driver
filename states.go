@@ -24,6 +24,10 @@ const (
 	stateFinished connectorapi.StateName = "FINISHED"
 	stateStopped  connectorapi.StateName = "STOPPED"
 	stateError    connectorapi.StateName = "ERROR"
+	// stateBusy is the machine doing something that is not a print: homing,
+	// probing the bed, loading filament. Klipper's print_stats says standby
+	// through all of it, and idle_timeout is what says otherwise.
+	stateBusy connectorapi.StateName = "BUSY"
 )
 
 // states is this dialect's declared state set.
@@ -39,7 +43,7 @@ func states() connectorapi.StateSet {
 	// What it takes only with no print on the bed.
 	free := append([]connectorapi.Capability{
 		VerbStartPrint, VerbHome, VerbMove, VerbMoveZ, VerbMoveE, VerbDisableSteppers,
-		VerbMeshBedLeveling, VerbResetPrinter,
+		VerbMeshBedLeveling, VerbResetPrinter, VerbLoadFilament, VerbUnloadFilament,
 	}, always...)
 	during := append([]connectorapi.Capability{VerbStopPrint, VerbCancelObject, VerbUncancelObject}, always...)
 
@@ -56,6 +60,9 @@ func states() connectorapi.StateSet {
 			{Name: stateFinished, DisplayName: "Finished", Accepts: with(free, connectorapi.VerbSetPrinterReady, VerbSetIdle)},
 			{Name: stateStopped, DisplayName: "Stopped", Accepts: with(free, connectorapi.VerbSetPrinterReady, VerbSetIdle)},
 			{Name: stateError, DisplayName: "Error", Accepts: with(free, VerbSetIdle)},
+			// Klipper queues what it is sent, so nothing is refused here that
+			// is taken while printing. What moves the machine is left out.
+			{Name: stateBusy, DisplayName: "Busy", Accepts: slices.Clone(always)},
 		},
 		Transitions: []connectorapi.Transition{
 			{From: statePrinting, To: statePaused, Verb: VerbPausePrint},
@@ -81,6 +88,21 @@ func states() connectorapi.StateSet {
 		set.Transitions = append(set.Transitions,
 			connectorapi.Transition{From: from, To: stateReady, Verb: connectorapi.VerbSetPrinterReady})
 	}
+
+	// Busy is entered from, and left for, every state with no print on the
+	// bed. A print that starts while the machine is still settling goes
+	// through it.
+	for _, rest := range []connectorapi.StateName{stateIdle, stateReady, stateFinished, stateStopped} {
+		set.Transitions = append(set.Transitions,
+			connectorapi.Transition{From: rest, To: stateBusy},
+			connectorapi.Transition{From: stateBusy, To: rest},
+		)
+	}
+
+	set.Transitions = append(set.Transitions,
+		connectorapi.Transition{From: stateBusy, To: statePrinting},
+		connectorapi.Transition{From: stateBusy, To: stateError},
+	)
 
 	for _, from := range []connectorapi.StateName{stateFinished, stateStopped} {
 		set.Transitions = append(set.Transitions,

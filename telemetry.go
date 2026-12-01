@@ -137,6 +137,7 @@ func (r *reader) patchesFrom(status map[string]json.RawMessage, now time.Time) [
 
 	stats := objects[objectPrintStats]
 	out = r.appendState(out, stats["state"])
+	out = r.appendBusy(out, objects[objectIdleTimeout]["state"])
 
 	// Klipper reports print_stats whether a print is on the bed or not: an idle
 	// machine sends state "standby", an empty filename and a print_duration of
@@ -329,6 +330,29 @@ func (r *reader) appendState(
 	}
 
 	r.live.klipper.Store(reported)
+
+	patch, known := r.statePatch()
+	if !known {
+		return out
+	}
+
+	return append(out, patch)
+}
+
+// appendBusy follows idle_timeout, whose state is "Printing" for as long as
+// Klipper has commands to work through, whether or not they are a print.
+func (r *reader) appendBusy(
+	out []connectorapi.StatePatch, raw json.RawMessage,
+) []connectorapi.StatePatch {
+	reported := klipperText(raw)
+	if reported == "" {
+		return out
+	}
+
+	busy := reported == idleTimeoutWorking
+	if r.live.busy.Swap(busy) == busy {
+		return out
+	}
 
 	patch, known := r.statePatch()
 	if !known {

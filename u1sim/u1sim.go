@@ -173,7 +173,8 @@ func U1() Options {
 	objects := append(DefaultObjects(), "print_task_config", "exclude_object", "bed_mesh",
 		"gcode_macro AUTO_BED_MESH_CALIBRATE", "temperature_sensor cavity", "fan_generic cavity_fan",
 		"fan_generic exhaust_fan", "led cavity_led", "fan", "heater_fan e0_nozzle_fan",
-		"purifier", "fan_generic circulation_fan")
+		"purifier", "fan_generic circulation_fan", "idle_timeout",
+		"gcode_macro AUTO_FEEDING", "filament_feed left", "filament_feed right")
 	status := DefaultStatus()
 	settings, _ := status["configfile"]["settings"].(map[string]any)
 
@@ -198,6 +199,17 @@ func U1() Options {
 	// recirculation fan the cover carries is not turning.
 	status["purifier"] = map[string]any{"power_detected": false, "power_det_value": 3.3}
 	status["fan_generic circulation_fan"] = map[string]any{"speed": coldest, "rpm": coldest}
+	status["idle_timeout"] = map[string]any{"state": "Idle"}
+	// Head 0 is loaded, head 2 has filament waiting at its port, 1 and 3 are
+	// empty.
+	status["filament_feed left"] = map[string]any{
+		"extruder0": map[string]any{"filament_detected": true, "channel_state": "load_finish"},
+		"extruder1": map[string]any{"filament_detected": false, "channel_state": "wait_insert"},
+	}
+	status["filament_feed right"] = map[string]any{
+		"extruder2": map[string]any{"filament_detected": true, "channel_state": "preload_finish"},
+		"extruder3": map[string]any{"filament_detected": false, "channel_state": "wait_insert"},
+	}
 	status["led cavity_led"] = map[string]any{"color_data": []any{[]any{coldest, coldest, coldest, 0.8}}}
 	status["fan"] = map[string]any{"speed": coldest, "rpm": 1200.0}
 	status["heater_fan e0_nozzle_fan"] = map[string]any{"speed": 1.0, "rpm": 5100.0}

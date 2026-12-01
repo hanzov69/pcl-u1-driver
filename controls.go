@@ -79,6 +79,21 @@ func whole(low, high float64, unit connectorapi.Unit) connectorapi.Value {
 	}
 }
 
+// optionalWhole is a whole number a caller may leave out.
+func optionalWhole(low, high float64) connectorapi.Value {
+	value := whole(low, high, "")
+	value.Required = false
+
+	return value
+}
+
+const (
+	// filamentNameLimit is the longest filament name a page sends.
+	filamentNameLimit = 32
+	// toolLimit is the highest head number a U1 has.
+	toolLimit = 3
+)
+
 func distance(required bool) connectorapi.Value {
 	return connectorapi.Value{
 		Flag: true, Kind: connectorapi.KindNumber, Required: required, Unit: connectorapi.UnitMillimeter,
@@ -110,37 +125,45 @@ func baseline() connectorapi.Set {
 		VerbCancelReady:                  flag(),
 		VerbSetIdle:                      flag(),
 
-		VerbHome:                      flag(),
-		arg(VerbHome, "axis"):         text(3, false),
-		VerbMove:                      flag(),
-		arg(VerbMove, "feedrate"):     whole(1, feedrateLimit, connectorapi.UnitMillimeterPerMinute),
-		arg(VerbMove, "x"):            distance(false),
-		arg(VerbMove, "y"):            distance(false),
-		VerbMoveZ:                     flag(),
-		arg(VerbMoveZ, "distance"):    distance(true),
-		arg(VerbMoveZ, "feedrate"):    whole(1, feedrateLimit, connectorapi.UnitMillimeterPerMinute),
-		VerbMoveE:                     flag(),
-		arg(VerbMoveE, "length"):      distance(true),
-		arg(VerbMoveE, "feedrate"):    whole(1, feedrateLimit, connectorapi.UnitMillimeterPerMinute),
-		VerbDisableSteppers:           flag(),
-		VerbSetSpeed:                  flag(),
-		arg(VerbSetSpeed, "speed"):    whole(factorMin, factorMax, connectorapi.UnitPercent),
-		VerbSetFlow:                   flag(),
-		arg(VerbSetFlow, "flow"):      whole(factorMin, factorMax, connectorapi.UnitPercent),
-		VerbSendGcode:                 flag(),
-		arg(VerbSendGcode, "gcode"):   text(gcodeLimit, true),
-		VerbForceGcode:                flag(),
-		arg(VerbForceGcode, "gcode"):  text(gcodeLimit, true),
-		VerbMeshBedLeveling:           flag(),
-		VerbResetPrinter:              flag(),
-		VerbCancelObject:              flag(),
-		arg(VerbCancelObject, "id"):   whole(0, objectLimit, ""),
-		VerbUncancelObject:            flag(),
-		arg(VerbUncancelObject, "id"): whole(0, objectLimit, ""),
-		VerbChamberFan:                flag(),
+		VerbHome:                     flag(),
+		arg(VerbHome, "axis"):        text(3, false),
+		VerbMove:                     flag(),
+		arg(VerbMove, "feedrate"):    whole(1, feedrateLimit, connectorapi.UnitMillimeterPerMinute),
+		arg(VerbMove, "x"):           distance(false),
+		arg(VerbMove, "y"):           distance(false),
+		VerbMoveZ:                    flag(),
+		arg(VerbMoveZ, "distance"):   distance(true),
+		arg(VerbMoveZ, "feedrate"):   whole(1, feedrateLimit, connectorapi.UnitMillimeterPerMinute),
+		VerbMoveE:                    flag(),
+		arg(VerbMoveE, "length"):     distance(true),
+		arg(VerbMoveE, "feedrate"):   whole(1, feedrateLimit, connectorapi.UnitMillimeterPerMinute),
+		VerbDisableSteppers:          flag(),
+		VerbSetSpeed:                 flag(),
+		arg(VerbSetSpeed, "speed"):   whole(factorMin, factorMax, connectorapi.UnitPercent),
+		VerbSetFlow:                  flag(),
+		arg(VerbSetFlow, "flow"):     whole(factorMin, factorMax, connectorapi.UnitPercent),
+		VerbSendGcode:                flag(),
+		arg(VerbSendGcode, "gcode"):  text(gcodeLimit, true),
+		VerbForceGcode:               flag(),
+		arg(VerbForceGcode, "gcode"): text(gcodeLimit, true),
+		VerbMeshBedLeveling:          flag(),
+		VerbResetPrinter:             flag(),
+
+		VerbLoadFilament: flag(),
+		// A page that knows a filament type sends it. The machine reads the
+		// type off its own spool record, so it is accepted and not used.
+		arg(VerbLoadFilament, "filament"):             text(filamentNameLimit, false),
+		arg(VerbLoadFilament, "tool"):                 optionalWhole(0, toolLimit),
+		VerbUnloadFilament:                            flag(),
+		arg(VerbUnloadFilament, "tool"):               optionalWhole(0, toolLimit),
+		VerbCancelObject:                              flag(),
+		arg(VerbCancelObject, "id"):                   whole(0, objectLimit, ""),
+		VerbUncancelObject:                            flag(),
+		arg(VerbUncancelObject, "id"):                 whole(0, objectLimit, ""),
+		VerbChamberFan:                                flag(),
 		arg(VerbChamberFan, "chamber.fan_pwm_target"): whole(0, wholePercent, connectorapi.UnitPercent),
-		VerbChamberLED: flag(),
-		arg(VerbChamberLED, "chamber.led_intensity"): whole(0, wholePercent, connectorapi.UnitPercent),
+		VerbChamberLED:                                flag(),
+		arg(VerbChamberLED, "chamber.led_intensity"):  whole(0, wholePercent, connectorapi.UnitPercent),
 	}
 
 	for _, verb := range []connectorapi.Capability{
@@ -221,6 +244,10 @@ func probeAll(m machine, heaters map[string]heaterConfig, extruders int, resolve
 		withArguments(claimed, resolved, VerbCancelObject, VerbUncancelObject)
 	}
 
+	if m.has(macroAutoFeeding) && m.has(objectFeedLeft) {
+		withArguments(claimed, resolved, VerbLoadFilament, VerbUnloadFilament)
+	}
+
 	if m.has(objectCavityFan) {
 		withArguments(claimed, resolved, VerbChamberFan)
 	}
@@ -257,6 +284,8 @@ func (s *Session) perform(ctx context.Context, cmd connectorapi.Command) (connec
 		return outcome(s.DeleteFile(ctx, cmd.Args["path"]))
 	case connectorapi.VerbDeleteFolder:
 		return outcome(s.DeleteFolder(ctx, cmd.Args["path"]))
+	case VerbLoadFilament, VerbUnloadFilament:
+		return s.feed(ctx, cmd)
 	case VerbStartPrint:
 		return s.startPrint(ctx, cmd.Args["path"])
 	case connectorapi.VerbSetPrinterReady:

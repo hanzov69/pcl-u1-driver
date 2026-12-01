@@ -14,8 +14,9 @@ dials in through konnect, with one exception noted under Files.
 
 ## State
 
-Idle, Ready, Printing, Paused, Finished, Stopped and Error, in the words
-Prusa Connect's pages and extensions already use. Klipper has no "Ready", so
+Idle, Ready, Busy, Printing, Paused, Finished, Stopped and Error, in the words
+Prusa Connect's pages and extensions already use. Busy is the printer doing
+something that is not a print: homing, calibrating the bed, loading filament. Klipper has no "Ready", so
 the driver holds it: **Set ready** marks the bed as clear, and it stays until
 you take it back or a print starts.
 
@@ -39,6 +40,23 @@ All four heads, with:
 - part fan and heat-break fan speed
 - filament type and colour, as the printer's screen shows them, whether they
   came from an RFID spool or were entered by hand. An empty head shows none.
+
+## Loading and unloading filament
+
+Filament pushed into a head's port is held there until it is loaded. **Load**
+runs the printer's own loading sequence: it homes if it has to, heats the
+nozzle to the temperature the printer picks for that spool, feeds, flushes,
+and switches the heater off again. It takes about two minutes a head.
+
+Prusa Connect's Load and Unload buttons name no head, so:
+
+- **Load** loads every head that has filament waiting at its port.
+- **Unload** unloads every head that is loaded.
+
+Through the API, both commands take `tool` (0 to 3) to act on one head.
+
+A load with nothing waiting, or an unload with nothing loaded, is refused with
+that reason. The printer shows as Busy while it works.
 
 ## Chamber
 
@@ -100,8 +118,6 @@ printer what it has when it connects.
 
 ## What it does not do
 
-- **Load and unload filament.** Prusa Connect's commands name no head, and the
-  U1's own loading macros need working out on a printer with filament in it.
 - **Say why it paused.** A U1 that stops for a filament runout or a tangled
   spool shows as Paused, without the reason and without the buttons the
   printer's screen offers.

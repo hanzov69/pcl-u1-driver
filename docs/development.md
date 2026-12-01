@@ -91,6 +91,7 @@ file as binary frames in between.
 | `product.go` | `product_info`: factory serial and nozzles |
 | `material.go` | `print_task_config`: filament and colour per head |
 | `tools.go`, `telemetry.go`, `telemetry_u1.go`, `buildvolume.go` | The state tree |
+| `filament.go` | Loading and unloading, through the firmware's own feeder command |
 | `verbs.go`, `states.go`, `controls.go` | The commands, the states that accept them, and what a printer must have for each |
 | `files.go`, `transfer.go` | The storage, and sending a file (HTTP, or down the tunnel) |
 | `session.go`, `wire.go` | The websocket and JSON-RPC |

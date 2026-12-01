@@ -34,6 +34,8 @@ const (
 type live struct {
 	// ready is the operator having said the bed is clear.
 	ready atomic.Bool
+	// busy is Klipper working through commands with no print on the bed.
+	busy atomic.Bool
 	// klipper is the last print_stats.state.
 	klipper atomic.Value
 	// estimate is the slicer's time for the print on the bed, in seconds.
@@ -65,6 +67,10 @@ func (r *reader) word(reported string) string {
 	}
 
 	free := word == string(stateIdle) || word == string(stateFinished) || word == string(stateStopped)
+	if free && r.live.busy.Load() {
+		return string(stateBusy)
+	}
+
 	if free && r.live.ready.Load() {
 		return string(stateReady)
 	}
