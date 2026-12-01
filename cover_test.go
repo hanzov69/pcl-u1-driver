@@ -115,3 +115,28 @@ func TestACoverThatDidNotMoveEndsNothing(t *testing.T) {
 	machine.Push(map[string]map[string]any{"purifier": {"power_detected": true}})
 	require.False(t, ended(session, 300*time.Millisecond))
 }
+
+// TestAKlipperRestartEndsTheSession: Moonraker drops the subscription when
+// Klipper restarts, so a session that stayed would show its last reading for
+// good. Found on a real U1, where the bed read 55 °C after it had cooled.
+func TestAKlipperRestartEndsTheSession(t *testing.T) {
+	t.Parallel()
+
+	bothWays(t, func(t *testing.T, session connectorapi.Session, machine *u1sim.Host) {
+		machine.Notify("notify_klippy_ready", []any{})
+		require.True(t, ended(session, settle), "the session outlived the subscription it read")
+	})
+}
+
+// TestAKlipperShutdownIsAnError: Klipper stopping itself over a fault is told
+// by Moonraker and by nothing in print_stats.
+func TestAKlipperShutdownIsAnError(t *testing.T) {
+	t.Parallel()
+
+	machine := startMachine(t, u1sim.U1())
+	session := connect(t, machine)
+
+	collect(t, session, map[string]string{"/state": `"IDLE"`})
+	machine.Notify("notify_klippy_shutdown", []any{})
+	collect(t, session, map[string]string{"/state": `"ERROR"`})
+}

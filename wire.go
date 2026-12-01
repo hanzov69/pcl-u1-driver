@@ -25,6 +25,13 @@ const (
 // are the changed status and the Klipper event time, in that order.
 const notifyStatusUpdate = "notify_status_update"
 
+// What Moonraker sends about Klipper itself: it stopped over a fault, and it
+// is serving again after a restart.
+const (
+	notifyKlippyShutdown = "notify_klippy_shutdown"
+	notifyKlippyReady    = "notify_klippy_ready"
+)
+
 // The Klipper objects this dialect reads. Each one is a section in the
 // machine's own configuration, so a machine that has not got the section does
 // not report the object either.

@@ -420,11 +420,20 @@ func (s *Session) scriptFor(cmd connectorapi.Command) (string, error) {
 	case VerbSendGcode, VerbForceGcode:
 		return cmd.Args["gcode"], nil
 	case VerbMeshBedLeveling:
+		// Homed first, every time. The U1's macro sets the bed heating and
+		// only then moves, so on a machine that is not homed it stopped at
+		// "Must home Z axis first" with the bed left on. Homing a machine
+		// that is homed costs under a minute of a calibration that takes
+		// several.
+		//
+		// And the bed is switched off after it: the macro heats the bed to
+		// probe it warm and leaves it on, which on the machine's own screen
+		// is followed by a print and here is followed by nothing.
 		if slices.Contains(s.objects, macroBedMesh) {
-			return "AUTO_BED_MESH_CALIBRATE", nil
+			return "G28\nAUTO_BED_MESH_CALIBRATE\nM140 S0", nil
 		}
 
-		return "BED_MESH_CALIBRATE", nil
+		return "G28\nBED_MESH_CALIBRATE", nil
 	case VerbCancelObject, VerbUncancelObject:
 		return s.objectScript(cmd)
 	case VerbChamberFan:

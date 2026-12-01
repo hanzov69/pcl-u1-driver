@@ -617,6 +617,17 @@ func (s *Session) dispatch(data []byte) {
 		s.update(frame.Params)
 	case notifyFilesChanged:
 		s.filesChanged(frame.Params)
+	case notifyKlippyShutdown:
+		// Klipper stopped itself over a fault, such as a heater that ran
+		// away. print_stats says nothing about it, so it is said here.
+		s.report(connectorapi.StatePatch{Path: statePath, Value: json.RawMessage(`"` + string(stateError) + `"`)})
+	case notifyKlippyReady:
+		// Klipper has come back from a restart. Moonraker dropped the
+		// subscription when it went, so every reading here would stay as it
+		// was for good, while commands went on working. A subscription cannot
+		// be told from one made before the machine's objects changed, so the
+		// session ends and the one that replaces it asks again from the top.
+		s.hangUp()
 	}
 }
 

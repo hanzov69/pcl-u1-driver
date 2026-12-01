@@ -242,7 +242,7 @@ func TestTheControlsBecomeTheMachinesOwnCommands(t *testing.T) {
 		{u1.VerbSetSpeed, map[string]string{"speed": "120"}, "M220 S120"},
 		{u1.VerbSetFlow, map[string]string{"flow": "95"}, "M221 S95"},
 		{u1.VerbSendGcode, map[string]string{"gcode": "M117 hello"}, "M117 hello"},
-		{u1.VerbMeshBedLeveling, nil, "AUTO_BED_MESH_CALIBRATE"},
+		{u1.VerbMeshBedLeveling, nil, "G28\nAUTO_BED_MESH_CALIBRATE\nM140 S0"},
 		{u1.VerbChamberFan, map[string]string{"chamber.fan_pwm_target": "40"}, "SET_FAN_SPEED FAN=cavity_fan SPEED=0.40"},
 		{u1.VerbChamberLED, map[string]string{"chamber.led_intensity": "100"}, "SET_LED LED=cavity_led WHITE=1.00"},
 	} {
