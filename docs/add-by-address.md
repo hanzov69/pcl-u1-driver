@@ -35,25 +35,36 @@ curl -X PUT http://<server>:8080/api/v1/connector-endpoints/u1-workshop \
   path to `/websocket`; write `host:port` or a full `ws://` or `wss://` URL to
   change them.
 
-The printer appears in your fleet within a few seconds.
+The reply carries a `version`. Keep it if you plan to remove the entry by
+hand: the API asks for it back. The printer appears in your fleet within a few
+seconds.
 
 ## Change or remove it
 
-Remove the entry:
+Removing an entry needs its current `version`, as an `If-Match` header with
+the value in double quotes. List the entries to read it:
 
 ```bash
-curl -X DELETE http://<server>:8080/api/v1/connector-endpoints/u1-workshop \
+curl -s http://<server>:8080/api/v1/connector-endpoints \
   -H "Authorization: Bearer <token>"
+
+curl -X DELETE http://<server>:8080/api/v1/connector-endpoints/u1-workshop \
+  -H "Authorization: Bearer <token>" \
+  -H 'If-Match: "<version>"'
 ```
 
-The server stops dialling. The printer stays in your fleet, offline, until you
-remove it in the web app.
+Without the header the server answers `428`.
+
+Removing the entry stops the server dialling that address again. **It does not
+close a connection that is already open**: the printer stays in your fleet,
+connected, until that connection drops or the server restarts. To take the
+printer off the server now, remove it in the web app as well. That closes the
+connection.
 
 To change the address, remove the entry and add it again with the new one. The
-server knows the printer by its serial, so it comes back as the same printer.
-(The API can also replace an entry in place; that needs the entry's current
-`ETag` in an `If-Match` header. See Prusa's
-[API reference](https://github.com/prusa3d/prusa-connect/blob/main/docs/src/content/docs/reference/api/resources.md#put-connector-endpoint).)
+server knows the printer by its serial, so it is still the same printer. A
+printer you *removed in the web app* is different: adding it again makes a new
+entry in the fleet, and the old one keeps its print history.
 
 ## Things to know
 

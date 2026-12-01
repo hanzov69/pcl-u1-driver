@@ -34,7 +34,8 @@ takes its address from DHCP, and the server keeps the address you gave it.
 
 Both ways show the same printer with the same features. The server recognises
 a U1 by its factory serial, so switching from one way to the other later does
-not create a second printer.
+not create a second printer, as long as you do not remove the printer from the
+server in between. A printer that was removed and added again is a new entry.
 
 **If in doubt:** on one home network with nothing to install, add by address.
 If you already use the extended firmware and want the printer to find the
