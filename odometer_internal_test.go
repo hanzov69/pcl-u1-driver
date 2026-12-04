@@ -93,7 +93,7 @@ func idle(extruder string) string {
 
 // Every head has a reading and an id from the first frame, the head that has
 // fed nothing too: a reader takes its baseline from the reading before the
-// print. The id is one a reader can parse, and it is written once.
+// print. The id is one a reader can parse.
 func TestEveryHeadHasAnOdometerFromTheFirstReading(t *testing.T) {
 	t.Parallel()
 
@@ -119,7 +119,8 @@ func TestEveryHeadHasAnOdometerFromTheFirstReading(t *testing.T) {
 }
 
 // What filament_used grew by goes to the head that is active, and only that
-// head's reading is written.
+// head is written: its reading, and the session's id beside it, so a reader
+// that missed the id once has it again.
 func TestGrowthIsCreditedToTheActiveHead(t *testing.T) {
 	t.Parallel()
 
@@ -128,7 +129,8 @@ func TestGrowthIsCreditedToTheActiveHead(t *testing.T) {
 	held.read(printing(0))
 
 	wrote := held.read(printing(12.5))
-	if len(wrote) != 1 || wrote["2/"+connectorapi.OdometerE] != "12.5" {
+	id := strconv.FormatInt(held.reader.odometers.id, 10)
+	if len(wrote) != 2 || wrote["2/"+connectorapi.OdometerE] != "12.5" || wrote["2/"+connectorapi.OdometerID] != id {
 		t.Errorf("12.5 mm on head 2 wrote %v", wrote)
 	}
 

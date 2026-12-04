@@ -167,6 +167,13 @@ func (o *odometers) count(raw json.RawMessage, began, printing bool) {
 // reading writes the id and a reading for every head, also for a head that
 // has fed nothing: a reader needs a reading from before the print to take a
 // difference from. After that a head is written only when its reading moved.
+//
+// The id goes with every reading and not once a session. The session drops
+// its oldest patch when the host falls behind, and a reader that never got
+// this session's id would hold the last session's against readings that
+// start again from zero: it would take them for stale and count nothing
+// until they passed where the last session ended. Sent beside each reading,
+// a dropped id is made good by the next one.
 func (o *odometers) appendMoved(out []connectorapi.StatePatch, heads int) []connectorapi.StatePatch {
 	first := o.id == 0
 	if first {
@@ -176,17 +183,15 @@ func (o *odometers) appendMoved(out []connectorapi.StatePatch, heads int) []conn
 	for head := range heads {
 		id := connectorapi.HeadID(head)
 
-		if first {
-			out = append(out, connectorapi.StatePatch{
-				Path:  connectorapi.ToolPath(id, connectorapi.OdometerID),
-				Value: json.RawMessage(strconv.FormatInt(o.id, 10)),
-			})
-		}
-
 		reading := math.Round(o.fed[head]*odometerDecimals) / odometerDecimals
 		if !first && reading == o.written[head] {
 			continue
 		}
+
+		out = append(out, connectorapi.StatePatch{
+			Path:  connectorapi.ToolPath(id, connectorapi.OdometerID),
+			Value: json.RawMessage(strconv.FormatInt(o.id, 10)),
+		})
 
 		o.written[head] = reading
 		out = appendNumber(out, connectorapi.ToolPath(id, connectorapi.OdometerE), reading)
