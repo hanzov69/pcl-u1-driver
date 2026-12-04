@@ -100,12 +100,14 @@ func dialect() connectorapi.Dialect {
 			Vendor:      defaultVendor,
 			ToolChanger: true,
 			Artwork:     connectorapi.Artwork{MediaType: connectorapi.ArtworkWebP, Bytes: openArtwork},
+			Slicer:      slicerModel,
 		}, {
 			Model:       coveredModel,
 			DisplayName: "Snapmaker U1 with top cover",
 			Vendor:      defaultVendor,
 			ToolChanger: true,
 			Artwork:     connectorapi.Artwork{MediaType: connectorapi.ArtworkWebP, Bytes: artwork},
+			Slicer:      slicerModel,
 		}},
 		States: states(),
 	}
@@ -353,6 +355,12 @@ const (
 	// wrote.
 	unitPrefix = "snapmaker-u1:"
 )
+
+// slicerModel is the names a slicer finds the U1's printer preset by. Both
+// rows carry it: a top cover changes the picture and not the preset.
+//
+//nolint:gochecknoglobals // a fixed value, read-only.
+var slicerModel = connectorapi.SlicerModel{Model: "U1"}
 
 // websocketURL turns a bare host, a host and port, or a URL into the URL
 // Moonraker serves. A URL keeps its path, for a machine behind a proxy.
