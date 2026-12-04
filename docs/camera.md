@@ -62,5 +62,7 @@ A camera belongs to the printer entry it was added to. If you remove the
 printer from the server and add it again, add the camera again too.
 
 The firmware also mirrors the printer's touchscreen at
-`http://<printer>/screen/snapshot`. It can be added as a second camera the
-same way, with only a snapshot URL.
+`http://<printer>/screen/snapshot`. It cannot be added as a camera: the
+firmware serves that picture as PNG only, and the server's generic camera
+takes JPEG only (it answers `CAMERA_UNREACHABLE`, and logs "the body does not
+start with a JPEG marker"). Tried on Prusa Connect 0.1.0-beta.3.
