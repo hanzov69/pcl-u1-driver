@@ -90,6 +90,7 @@ file as binary frames in between.
 | `cover.go` | The top cover: the reading, the second model, the reconnect |
 | `product.go` | `product_info`: factory serial and nozzles |
 | `material.go` | `print_task_config`: filament and colour per head |
+| `odometer.go` | The filament each head has fed, made from Klipper's per-print figure and the active head |
 | `tools.go`, `telemetry.go`, `telemetry_u1.go`, `buildvolume.go` | The state tree |
 | `filament.go` | Loading and unloading, through the firmware's own feeder command |
 | `verbs.go`, `states.go`, `controls.go` | The commands, the states that accept them, and what a printer must have for each |

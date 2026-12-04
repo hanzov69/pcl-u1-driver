@@ -1,6 +1,7 @@
 package u1_test
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -111,6 +112,55 @@ func TestAFilamentChangeArrivesInTwoFrames(t *testing.T) {
 		abbreviation: `"ABS"`,
 		"/tools/1/material_package_instance/package/material/primary_color/color_rgba": `"#ffffffff"`,
 	})
+}
+
+// TestEachHeadCountsTheFilamentItFed follows a two-colour print. Klipper has
+// one figure for the print and the name of the active extruder, and the
+// driver makes an odometer for each head out of the two. What it writes is
+// read back the way an extension reads it, through ReadTools.
+func TestEachHeadCountsTheFilamentItFed(t *testing.T) {
+	t.Parallel()
+
+	machine := startMachine(t, u1sim.U1())
+	session := connect(t, machine)
+
+	// Every head has a reading before anything is printed. Head 3 is the
+	// active one on the simulated machine.
+	opening := collect(t, session, map[string]string{
+		"/tools/0/odometer_e": `0`, "/tools/1/odometer_e": `0`,
+		"/tools/2/odometer_e": `0`, "/tools/3/odometer_e": `0`,
+	})
+
+	machine.Push(map[string]map[string]any{
+		"print_stats": {"state": "printing", "filename": "two.gcode", "filament_used": 0.0},
+	})
+	machine.Push(map[string]map[string]any{"print_stats": {"filament_used": 120.5}})
+	machine.Push(map[string]map[string]any{
+		"toolhead": {"extruder": "extruder"}, "print_stats": {"filament_used": 121.0},
+	})
+	machine.Push(map[string]map[string]any{"print_stats": {"filament_used": 150.0}})
+
+	tree := collect(t, session, map[string]string{
+		"/tools/3/odometer_e": `120.5`, "/tools/0/odometer_e": `29.5`,
+	})
+
+	// The ids are written once, with the opening reading.
+	state := map[string]json.RawMessage{}
+
+	for _, read := range []map[string]string{opening, tree} {
+		for path, value := range read {
+			state[path] = json.RawMessage(value)
+		}
+	}
+
+	tools := connectorapi.ReadTools(state)
+	for head, want := range []float64{29.5, 0, 0, 120.5} {
+		tool := tools.Tools[connectorapi.HeadID(head)]
+		require.NotNil(t, tool.OdometerE, "head %d has no reading", head)
+		require.NotNil(t, tool.OdometerID, "head %d has no odometer id", head)
+		require.InDelta(t, want, *tool.OdometerE, 0, "head %d", head)
+		require.Equal(t, *tools.Tools["0"].OdometerID, *tool.OdometerID)
+	}
 }
 
 // TestAPlainMoonrakerIsStillAMachine connects to a Moonraker with no

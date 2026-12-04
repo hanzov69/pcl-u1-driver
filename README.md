@@ -19,7 +19,7 @@ a generic Klipper machine, and not a U1 pretending to be a Prusa XL.
 | The printer | Vendor Snapmaker, model `U1`, the factory serial, one picture without the top cover and one with it |
 | State | Idle, Ready, Busy, Printing, Paused, Finished, Stopped, Error |
 | The print | File, progress, time printed, time left, filament used, how it ended, the objects on the bed |
-| Heads | All four, which one is printing, nozzle temperature and target, nozzle size, fan speeds, filament type and colour |
+| Heads | All four, which one is printing, nozzle temperature and target, nozzle size, fan speeds, filament type and colour, filament fed per head |
 | Chamber | Temperature, chamber fan, light, and whether a top cover is connected |
 | Files | The printer's files and folders with thumbnails and slicer details, kept up to date |
 | Printing | Send a file from the server and start it, or start one already on the printer |

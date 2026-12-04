@@ -61,6 +61,36 @@ All four heads, with:
 - part fan and heat-break fan speed
 - filament type and colour, as the printer's screen shows them, whether they
   came from an RFID spool or were entered by hand. An empty head shows none.
+- how much filament the head has fed while printing (see below)
+
+### Filament fed per head
+
+Each head has an odometer in the printer's state, for extensions that account
+for filament per spool: `/tools/<head>/odometer_e` is the millimetres the head
+has fed, and `/tools/<head>/odometer_id` is a number that changes whenever the
+odometers start again. A reader takes the difference between two readings
+under the same id, and starts again when the id changes. All four heads have a
+reading from the moment the printer connects, a head that has fed nothing
+reads 0, and a reading only ever goes up.
+
+Klipper keeps no such count. It has one figure for the whole print and says
+which head is active, so the driver adds each increase of that figure to the
+head that is active at the time. That has limits:
+
+- **A tool change can put a little on the wrong head.** The increase between
+  two readings goes wholly to the head active at the later one. The printer
+  reports about four times a second, so this is at most what is extruded in
+  one such interval per tool change, a fraction of a millimetre. The total
+  over all heads is not affected.
+- **Only printing counts.** Filament fed by Load, by the Extrude command or at
+  the printer's screen is not in Klipper's figure, and so not on any odometer.
+- **The odometers start again with the connection.** After a server restart,
+  a dropped connection, a firmware restart or the top cover being plugged in
+  or out, every head reads 0 under a new id. What was fed while the printer
+  was not connected is not counted for any head. The per-print total
+  (`/job/filament_used_mm`) is Klipper's own and is not affected.
+- If the printer names no active head, the filament fed meanwhile is held
+  and goes to the next head it names.
 
 ## Loading and unloading filament
 

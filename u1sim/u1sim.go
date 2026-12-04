@@ -124,6 +124,7 @@ func DefaultStatus() map[string]map[string]any {
 	return map[string]map[string]any{
 		"print_stats": {
 			"state": "standby", "filename": "", "print_duration": coldest, "total_duration": coldest,
+			"filament_used": coldest,
 		},
 		"display_status": {"progress": coldest, "message": nil},
 		"extruder":       {"temperature": roomNozzle, "target": coldest, "power": coldest},

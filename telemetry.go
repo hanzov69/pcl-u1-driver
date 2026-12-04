@@ -112,13 +112,15 @@ const jobStartRounding = time.Minute
 // Moonraker sends only what changed, so a reading alone does not say which
 // print is on the bed or which head is printing.
 type reader struct {
-	prints   prints
-	heads    heads
-	filament filament
-	objects  printObjects
-	timing   timing
-	live     live
-	cover    covers
+	prints prints
+	heads  heads
+	// odometers is what each head has fed in this session. See odometer.go.
+	odometers odometers
+	filament  filament
+	objects   printObjects
+	timing    timing
+	live      live
+	cover     covers
 	// started is called with the file of each print this driver first sees.
 	started func(file string)
 }
@@ -153,7 +155,8 @@ func (r *reader) patchesFrom(status map[string]json.RawMessage, now time.Time) [
 	before := p.id
 	out = p.appendJob(out, stats, now)
 
-	if p.id != "" && p.id != before {
+	began := p.id != "" && p.id != before
+	if began {
 		// A print this driver has not seen: nothing of the last one carries
 		// over, and the slicer's time for this file is asked for.
 		r.timing = timing{}
@@ -190,6 +193,7 @@ func (r *reader) patchesFrom(status map[string]json.RawMessage, now time.Time) [
 	r.cover.settle(p.id != "")
 	out = r.heads.appendFans(out, objects)
 	out = r.heads.appendReadings(out, objects)
+	out = r.appendOdometers(out, objects, began)
 	out = r.filament.appendMaterials(out, objects[objectPrintTaskConfig], r.heads.count)
 	out = appendToolMap(out, objects[objectPrintTaskConfig], r.heads.count)
 
