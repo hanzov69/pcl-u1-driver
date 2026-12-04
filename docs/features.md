@@ -57,7 +57,10 @@ All four heads, with:
 
 - which one is printing now
 - nozzle temperature and target, settable per head
-- the nozzle size the printer detected
+- the nozzle size the printer detected, and whether it is a high-flow nozzle
+- whether the nozzle is hardened. The printer does not say, so this is read
+  off the size: Snapmaker sells the 0.2, 0.6 and 0.8 mm nozzles in hardened
+  steel only, and a 0.4 mm nozzle shows as not hardened
 - part fan and heat-break fan speed
 - filament type and colour, as the printer's screen shows them, whether they
   came from an RFID spool or were entered by hand. An empty head shows none.
@@ -202,7 +205,8 @@ printer what it has when it connects.
   printer's screen offers.
 - **Cameras.** A driver cannot offer one. The U1's own camera is added on
   the server, once per printer: see [The U1's camera](camera.md).
-- **Nozzle type** (hardened, high flow). The printer does not report it.
+- **Tell a hardened 0.4 mm nozzle from a stainless one.** The printer reports
+  no nozzle material, so a 0.4 mm nozzle always shows as not hardened.
 - **Moonraker API keys.** None is sent, so a printer the server dials has to
   trust the server's address.
 - **Capability profiles.** Prusa Connect shows the notice "No capability

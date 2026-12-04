@@ -168,8 +168,8 @@ const U1Serial = "8110020000000000SIM0"
 
 // U1 is a Snapmaker U1 that is switched on and idle, as the paxx12 2.0.0
 // firmware reports one: four extruders, the product_info block, and the
-// filament of each head under print_task_config. Head 1 is empty and head 3
-// carries a 0.6 nozzle.
+// filament of each head under print_task_config. Head 1 is empty and carries
+// a high-flow nozzle, and head 3 carries a 0.6 nozzle.
 func U1() Options {
 	objects := append(DefaultObjects(), "print_task_config", "exclude_object", "bed_mesh",
 		"gcode_macro AUTO_BED_MESH_CALIBRATE", "temperature_sensor cavity", "fan_generic cavity_fan",
@@ -215,6 +215,19 @@ func U1() Options {
 	status["fan"] = map[string]any{"speed": coldest, "rpm": 1200.0}
 	status["heater_fan e0_nozzle_fan"] = map[string]any{"speed": 1.0, "rpm": 5100.0}
 	status["exclude_object"] = map[string]any{"objects": []any{}, "excluded_objects": []any{}}
+	// The nozzle each head carries, as the firmware reports it beside the
+	// temperatures. Head 1 carries a high-flow one.
+	for head := range u1Heads {
+		name := "extruder"
+		if head > 0 {
+			name += strconv.Itoa(head)
+		}
+
+		status[name]["nozzle_diameter"] = u1Nozzle
+		status[name]["nozzle_volume_type"] = "standard"
+	}
+
+	status["extruder1"]["nozzle_volume_type"] = "high_flow"
 	status["extruder3"]["nozzle_diameter"] = u1Wide
 	status["toolhead"]["extruder"] = "extruder3"
 	status["print_task_config"] = map[string]any{

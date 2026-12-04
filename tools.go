@@ -2,6 +2,7 @@ package u1
 
 import (
 	"encoding/json"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -14,8 +15,8 @@ import (
 // `extruder` is head "0", `extruder1` is head "1".
 //
 // The U1 has four of them and no multi-material unit. The filament in each
-// head is in material.go. Klipper reports no nozzle type, so this driver
-// writes none and the host reads unknown.
+// head is in material.go. Klipper reports no nozzle type. Snapmaker's firmware
+// reports two things about a nozzle, and appendNozzleKind reads them.
 
 // extruderPrefix is the name every extruder object starts with.
 const extruderPrefix = "extruder"
@@ -175,7 +176,70 @@ func (h *heads) appendReadings(
 				out = append(out, connectorapi.StatePatch{Path: connectorapi.ToolPath(head, member), Value: reading})
 			}
 		}
+
+		out = appendNozzleKind(out, head, objects[object])
 	}
 
 	return out
+}
+
+// What Snapmaker's firmware says about the nozzle on a head, beside its
+// diameter, and what Snapmaker sells.
+const (
+	// fieldNozzleFlow is standard or high_flow.
+	fieldNozzleFlow = "nozzle_volume_type"
+	// flowStandard is the nozzle that is not a high-flow one.
+	flowStandard = "standard"
+	// stainlessNozzle is the one diameter Snapmaker sells in stainless steel,
+	// in millimetres. Every other diameter it sells is hardened steel.
+	stainlessNozzle = 0.4
+	// nozzleTolerance is how far a reading may be from a nominal diameter.
+	nozzleTolerance = 0.01
+)
+
+// appendNozzleKind writes whether the nozzle on a head is a high-flow one and
+// whether it is hardened.
+//
+// The firmware reports the first. It reports nothing about the material, so
+// the second is read off the diameter: Snapmaker sells the 0.2, 0.6 and 0.8
+// nozzles in hardened steel only. A 0.4 is reported as not hardened, which is
+// what the printer ships with. A hardened 0.4 is sold too, and nothing tells
+// the two apart, so a person who fitted one reads the cautious answer.
+func appendNozzleKind(
+	out []connectorapi.StatePatch, head connectorapi.ToolID, readings map[string]json.RawMessage,
+) []connectorapi.StatePatch {
+	if flow := klipperText(readings[fieldNozzleFlow]); flow != "" {
+		out = append(out, connectorapi.StatePatch{
+			Path:  connectorapi.ToolPath(head, connectorapi.FeatureNozzleHighFlow),
+			Value: json.RawMessage(strconv.FormatBool(flow != flowStandard)),
+		})
+	}
+
+	if diameter, ok := nozzleReading(readings["nozzle_diameter"]); ok {
+		hardened := math.Abs(diameter-stainlessNozzle) > nozzleTolerance
+
+		out = append(out, connectorapi.StatePatch{
+			Path:  connectorapi.ToolPath(head, connectorapi.FeatureNozzleHardened),
+			Value: json.RawMessage(strconv.FormatBool(hardened)),
+		})
+	}
+
+	return out
+}
+
+// nozzleReading is a nozzle diameter in millimetres, which a firmware has
+// spelled as a number and as text.
+func nozzleReading(raw json.RawMessage) (float64, bool) {
+	if text := klipperText(raw); text != "" {
+		raw = json.RawMessage(strings.TrimSpace(text))
+	}
+
+	var number json.Number
+	if len(raw) == 0 || json.Unmarshal(raw, &number) != nil {
+		return 0, false
+	}
+
+	value, err := number.Float64()
+
+	return value, err == nil && value > 0 && !math.IsInf(value, 0)
 }
