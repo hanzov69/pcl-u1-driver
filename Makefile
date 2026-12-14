@@ -1,5 +1,5 @@
 # The release of prusa-connect this driver is built and tested against.
-PCL_VERSION ?= 0.1.0-beta.2
+PCL_VERSION ?= 0.1.0-beta.4
 UPSTREAM    := .upstream/prusa-connect
 # A local image. The published ones are built by
 # https://github.com/hanzov69/prusa-connect-u1 for every Prusa Connect release.

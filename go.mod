@@ -7,7 +7,7 @@
 // bind.
 module github.com/hanzov69/pcl-u1-driver
 
-go 1.26.11
+go 1.27.5
 
 require (
 	github.com/gorilla/websocket v1.5.3

@@ -16,8 +16,8 @@
 # official image of the target platform, so linux/amd64 and linux/arm64 both
 # build on either machine with no emulation.
 
-ARG PCL_VERSION=0.1.0-beta.2
-ARG GO_VERSION=1.26.11
+ARG PCL_VERSION=0.1.0-beta.4
+ARG GO_VERSION=1.27.5
 
 # Built for the build machine: it only produces static files.
 FROM --platform=$BUILDPLATFORM pcl-app-builder AS app
